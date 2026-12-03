@@ -141,3 +141,30 @@ def test_rebuild_failure_is_explained(env: Path, monkeypatch: pytest.MonkeyPatch
     assert result.exit_code == 1
     assert "not something you did" in result.output
     assert "model fct_x failed: boom" in result.output
+
+
+def test_watch_shows_a_debrief_after_a_new_demo_arrives(
+    env: Path, demo_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    shown: list[float] = []
+    clock = [0.0]
+    monkeypatch.setattr(cli, "debrief_command", lambda: shown.append(clock[0]))
+    monkeypatch.setattr(cli, "_clock", lambda: clock[0])
+
+    def sleep(seconds: float) -> None:
+        clock[0] += seconds
+        if clock[0] == 20:  # a match is downloaded while watching
+            (demo_dir / "new.dem").write_bytes(b"PBDEMS2 new demo" * 100)
+        if clock[0] > 300:
+            raise KeyboardInterrupt
+
+    monkeypatch.setattr(cli, "_sleep", sleep)
+    result = runner.invoke(cli.app, ["watch"])
+    assert result.exit_code == 0, result.output
+    assert "Found 3 demo(s): 3 new." in result.output  # catching up first
+    assert "Watching" in result.output
+    assert "Found 4 demo(s): 1 new, 3 already read." in result.output
+    assert "Stopped watching." in result.output
+    # Once on start, once after the new demo has settled and things have gone quiet.
+    assert len(shown) == 2
+    assert 20 + cli.watch.SETTLE_S + cli.watch.QUIET_S <= shown[1] <= 300

@@ -23,6 +23,7 @@ Requires [uv](https://docs.astral.sh/uv/).
 uv sync                      # install
 uv run cs-coach doctor       # what it found: Steam, replays folder, SteamID, problems
 uv run cs-coach              # read new demos, then work out the stats
+uv run cs-coach watch        # keep running; show the debrief after you download matches
 uv run cs-coach rebuild      # work out the stats again from demos already read
 uv run cs-coach config       # show settings; `config set`, `config add-folder` to change them
 uv run pytest                # tests

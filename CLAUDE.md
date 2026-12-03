@@ -25,7 +25,8 @@ Local-first, open-source CS2 coach: parses a player's own demos, compares them w
 
 ```
 src/cs_coach/
-  cli.py              # Typer entry point: cs-coach, ingest, rebuild, debrief, doctor, config
+  cli.py              # Typer entry point: cs-coach, ingest, rebuild, debrief, watch, doctor, config
+  watch.py            # when watch mode reads demos and shows the debrief (ADR 0004)
   config.py           # TOML config (platformdirs), Pydantic models
   steam.py            # Steam root / libraries / replays folder / SteamID64 auto-detection
   ingest/             # discover → hash → extract (demoparser2) → write Parquet → manifest

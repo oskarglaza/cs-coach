@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -14,7 +15,7 @@ from rich.console import Console
 from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeElapsedColumn
 from rich.table import Table
 
-from cs_coach import __version__, steam
+from cs_coach import __version__, steam, watch
 from cs_coach.coach.content import load_content
 from cs_coach.coach.debrief import build_debrief
 from cs_coach.config import (
@@ -112,10 +113,14 @@ def main_callback(
 ) -> None:
     """With no command: read any new demos, work out your stats and show your debrief."""
     if ctx.invoked_subcommand is None:
-        ingest_command()
-        if rebuild_command():
-            console.print()
-            debrief_command()
+        _ingest_rebuild_debrief()
+
+
+def _ingest_rebuild_debrief() -> None:
+    ingest_command()
+    if rebuild_command():
+        console.print()
+        debrief_command()
 
 
 def user_steamid(config: Config, detection: steam.SteamDetection) -> int | None:
@@ -199,10 +204,7 @@ def _built_for(path: Path) -> int | None:
     return int(rows[0][0]) if rows and rows[0][0] is not None else None
 
 
-@app.command("ingest")
-def ingest_command() -> None:
-    """Read new demos from your CS2 replays folder and any folders in your settings."""
-    config = _load()
+def _sources_or_exit(config: Config) -> list[DemoSource]:
     sources = demo_sources(config, steam.detect())
     if not sources:
         err.print(
@@ -212,7 +214,14 @@ def ingest_command() -> None:
             '  cs-coach config add-folder "C:\\path\\to\\your\\demos"'
         )
         raise typer.Exit(1)
+    return sources
 
+
+@app.command("ingest")
+def ingest_command() -> IngestReport:
+    """Read new demos from your CS2 replays folder and any folders in your settings."""
+    config = _load()
+    sources = _sources_or_exit(config)
     data_dir = config.resolved_data_dir()
     with Progress(
         TextColumn("Reading demos"),
@@ -236,6 +245,41 @@ def ingest_command() -> None:
             progress=on_demo,
         )
     _print_report(report)
+    return report
+
+
+# Swapped in tests so the watch loop runs without waiting.
+_clock = time.monotonic
+_sleep = time.sleep
+
+
+@app.command("watch")
+def watch_command() -> None:
+    """Keep running and show your debrief whenever you download new demos. Ctrl+C stops it."""
+    config = _load()
+    folders = [s.path for s in _sources_or_exit(config)]
+    _ingest_rebuild_debrief()  # catch up on anything downloaded since the last run
+    watcher = watch.Watcher.from_demos(discover_demos(folders))
+    console.print(
+        "\n[bold]Watching for new demos.[/bold] Download your matches in CS2 "
+        "(Watch → Your Matches) and your debrief will show here once the downloads finish. "
+        "Leave this window open; press Ctrl+C to stop."
+    )
+    try:
+        while True:
+            _sleep(watch.POLL_S)
+            demos = discover_demos(folders)
+            action = watcher.step(demos, _clock())
+            if action is watch.Action.INGEST:
+                console.print()
+                report = ingest_command()
+                watcher.ingested(demos, _clock(), anything_new=report.count(Status.INGESTED) > 0)
+            elif action is watch.Action.DEBRIEF and rebuild_command():
+                console.print()
+                debrief_command()
+                console.print("\n[dim]Still watching. Press Ctrl+C to stop.[/dim]")
+    except KeyboardInterrupt:
+        console.print("\nStopped watching.")
 
 
 def _print_report(report: IngestReport) -> None:

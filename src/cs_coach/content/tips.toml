@@ -1,0 +1,42 @@
+# Tips: advice to absorb and apply in normal matches, with no practice time (ADR 0027).
+# Practice with a duration is a drill (drills.toml). Metrics link to tips by id in metrics.toml.
+# Each tip: a short name and the advice, in a sentence or three a gamer understands. Later the
+# same tips can show elsewhere (after a match, a tip queue) and get pictures.
+
+[[tip]]
+id = "second_player"
+name = "Play the second player"
+text = """
+When a teammate is about to take a fight, stay a few steps behind them where you can see the \
+enemy who would kill them. If they die, you shoot back straight away. When you peek first, \
+make sure someone is set up to do the same for you."""
+
+[[tip]]
+id = "hold_dont_peek"
+name = "Hold, don't peek"
+text = """
+For the first 20 seconds of a round, hold an angle instead of peeking one. Pick a spot where an \
+enemy has to walk into your crosshair, and let them take the first fight on your terms."""
+
+[[tip]]
+id = "stop_first"
+name = "Stop before every shot"
+text = """
+In every gunfight, stop moving before you shoot: tap the opposite movement key, then fire. If \
+you're still moving when you see an enemy, don't spray on the run; stop or get back to cover."""
+
+[[tip]]
+id = "nade_before_fight"
+name = "A grenade before every planned fight"
+text = """
+Whenever you have grenades and know where the fight will be, throw one first: a flash to peek \
+with, a molotov to clear a corner, an HE at a group. Count how many you died holding at the end \
+of the match."""
+
+[[tip]]
+id = "damage_nades_first"
+name = "Use your HE and molotov early"
+text = """
+Throw your HE where enemies stack (a site entrance, a choke they push through) and your molotov \
+on a corner someone is holding, before you fight. If the round is lost, throw them at the \
+enemy before you die rather than taking them to the grave."""

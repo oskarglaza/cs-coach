@@ -1,41 +1,51 @@
 # How much each metric matters for winning rounds, per rating band (ADR 0012).
-# priority = gap x impact; impact is 0-1. Hand-set first drafts (ADR 0026): change them when real
-# play contradicts the advice, and say why in the rationale.
+# priority = gap x impact; impact is 0-1. Hand-set from coaching knowledge (ADR 0027), to be
+# replaced by a win-probability model in Phase 6. Change a weight when real play contradicts the
+# advice, and say why in the rationale.
+#
+# Weights matter relative to each other within a band: they decide which gap the coach pushes
+# first. They are not comparable across metrics in any absolute sense.
 
-# Lower bound of each band (CS Rating). A player's band is the last start at or below them.
-band_starts = [0, 10000, 20000]
+# Lower bound of each band (CS Rating): the Premier colours, grey (1,000 is the in-game minimum),
+# light blue, blue, purple, pink, red, gold. A rating below the first start uses the first band.
+band_starts = [1000, 5000, 10000, 15000, 20000, 25000, 30000]
 
 [[impact]]
 metric = "moving_rifle_shot_rate"
-weights = [1.0, 0.8, 0.5]
+weights = [1.0, 1.0, 0.85, 0.7, 0.55, 0.45, 0.35]
 rationale = """
-At low ratings most gunfights are decided by who stops before shooting; higher up nearly \
-everyone does, so it separates players less."""
+Rifles are inaccurate on the move, so in grey and light blue most gunfights are won by whoever \
+stops before shooting. From purple up nearly everyone counter-strafes, so the gap between \
+players is small and decides fewer rounds."""
 
 [[impact]]
 metric = "traded_death_rate"
-weights = [0.8, 0.9, 0.9]
+weights = [0.7, 0.75, 0.85, 0.9, 0.9, 0.9, 0.9]
 rationale = """
-An untraded death is a player lost for nothing. It matters at every level and more as teams \
-start playing together."""
+A death nobody trades is a player lost for nothing, at every level. At low ratings teammates \
+rarely play together, so even good spacing is often not rewarded; from blue up teams fight \
+together more and spacing for trades becomes one of the main habits that separates players."""
 
 [[impact]]
 metric = "opening_win_rate"
-weights = [0.6, 0.7, 0.8]
+weights = [0.5, 0.55, 0.6, 0.7, 0.75, 0.8, 0.85]
 rationale = """
-The first kill swings the round, but at low ratings rounds are chaotic enough that it decides \
-less than it does higher up."""
+Winning the first fight puts the round heavily in your team's favour, and more so the more \
+organised the teams are: in grey, rounds are chaotic and many are lost after a won opening \
+duel. Read with care: entry players lose more opening duels by design."""
 
 [[impact]]
 metric = "unused_utility_death_rate"
-weights = [0.5, 0.7, 0.7]
+weights = [0.4, 0.45, 0.55, 0.65, 0.7, 0.7, 0.7]
 rationale = """
-Wasted grenades are wasted money and missed advantages; they matter more once opponents punish \
-fights taken without utility."""
+Dying with grenades wastes money and an advantage you paid for. At low ratings fights are \
+decided by aim and positioning more than by utility; from purple up opponents punish fights \
+taken without a flash or smoke."""
 
 [[impact]]
 metric = "utility_damage_per_round"
-weights = [0.4, 0.6, 0.7]
+weights = [0.3, 0.35, 0.45, 0.55, 0.6, 0.65, 0.7]
 rationale = """
-Damage from grenades softens fights, but at low ratings aim and positioning decide more \
-rounds than utility damage does."""
+Grenade damage softens enemies before a fight and molotovs deny the spots they hold. Learning \
+a few throws per map pays off at every level, but it decides few rounds in grey and light \
+blue, where most damage comes from guns and lineups aren't punished yet."""

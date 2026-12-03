@@ -6,11 +6,13 @@
 #   kind = "continuous"  a per-round value: numerator is a column of fct_player_round summed
 #                        over the match, denominator is always n_rounds; shrunk normal-normal.
 # direction = "higher" when a bigger number is better, "lower" when a smaller one is.
-# breakdowns lists the splits the metric supports later (side, map); drills are ids in drills.toml.
+# breakdowns lists the splits the metric supports later (side, map); drills and tips are ids in
+# drills.toml and tips.toml.
 # evidence is a column of fct_player_round marking rounds worth reviewing (a flag, or a count
 # where more is worse); evidence_note says in plain words what those rounds are.
 #
-# Phase 3 starts with a small core (ADR 0025); evidence and drills: ADR 0026. Add metrics one at a time, with a test.
+# Phase 3 starts with a small core (ADR 0025); evidence and drills: ADR 0026; tips: ADR 0027.
+# Add metrics one at a time, with a test.
 
 [[metric]]
 id = "traded_death_rate"
@@ -21,7 +23,8 @@ direction = "higher"
 numerator = "n_traded_deaths"
 denominator = "n_deaths_to_enemies"
 breakdowns = ["side", "map"]
-drills = ["second_player", "death_review"]
+drills = ["death_review"]
+tips = ["second_player"]
 evidence = "is_untraded_death"
 evidence_note = "Rounds where you died and nobody traded you"
 beginner = """
@@ -42,7 +45,8 @@ direction = "higher"
 numerator = "n_opening_wins"
 denominator = "n_opening_attempts"
 breakdowns = ["side", "map"]
-drills = ["opening_review", "hold_dont_peek"]
+drills = ["opening_review"]
+tips = ["hold_dont_peek"]
 evidence = "is_opening_death"
 evidence_note = "Rounds where you died in the first fight"
 beginner = """
@@ -62,6 +66,7 @@ numerator = "n_rifle_shots_moving"
 denominator = "n_rifle_shots"
 breakdowns = ["side", "map"]
 drills = ["counter_strafe_dm", "stop_then_shoot"]
+tips = ["stop_first"]
 evidence = "n_rifle_shots_moving"
 evidence_note = "Rounds where you fired most rifle shots on the move"
 beginner = """
@@ -80,7 +85,8 @@ direction = "lower"
 numerator = "n_deaths_with_utility"
 denominator = "n_deaths_to_enemies"
 breakdowns = ["side", "map"]
-drills = ["nade_before_fight", "death_review"]
+drills = ["death_review"]
+tips = ["nade_before_fight"]
 evidence = "is_death_with_utility"
 evidence_note = "Rounds where you died with grenades in your pockets"
 beginner = """
@@ -100,7 +106,8 @@ direction = "higher"
 numerator = "utility_damage"
 denominator = "n_rounds"
 breakdowns = ["side", "map"]
-drills = ["two_molotovs", "nade_before_fight"]
+drills = ["two_molotovs"]
+tips = ["damage_nades_first"]
 evidence = "is_death_with_damage_grenade"
 evidence_note = "Rounds where you died still holding an HE grenade or molotov"
 beginner = """

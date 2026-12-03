@@ -33,7 +33,7 @@ src/cs_coach/
     sql/stg/ int/ fct/
   coach/              # reference distributions, shrinkage, priority, focus, Debrief object
   render/             # terminal (Rich); later static HTML
-  content/            # metrics.toml, drills.toml, impact.toml (text is assembled in render/, ADR 0026)
+  content/            # metrics.toml, drills.toml, tips.toml, impact.toml (text is assembled in render/, ADR 0026)
 tests/                # pytest; fixtures/ = tiny anonymised Parquet
 spikes/               # throwaway exploration scripts (no outputs committed)
 docs/                 # vision, handover, roadmap, adr/, spikes/

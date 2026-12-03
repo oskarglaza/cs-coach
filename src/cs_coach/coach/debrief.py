@@ -1,7 +1,7 @@
 """The debrief (ADR 0016): everything a renderer needs, as one typed, JSON-serialisable object.
 
 `build_debrief` reads `coach.duckdb` once, replays the focus history and assembles the result.
-Every item follows cause -> drill -> evidence rounds -> success criterion (CLAUDE.md).
+Every item follows cause -> tips and drills -> evidence rounds -> success criterion (CLAUDE.md).
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from pydantic import BaseModel, ConfigDict
 
 from cs_coach import __version__
 from cs_coach.coach import params
-from cs_coach.coach.content import Content, Drill, MetricDef
+from cs_coach.coach.content import Content, Drill, MetricDef, Tip
 from cs_coach.coach.estimate import MetricEstimate
 from cs_coach.coach.evidence import EvidenceRound, load_evidence
 from cs_coach.coach.focus import FocusPeriod, Session, replay
@@ -71,7 +71,8 @@ class FocusItem(BaseModel):
     trend: Trend
     start_estimate: float
     cause: str  # what the metric means and why it matters, for a beginner
-    drills: tuple[Drill, ...]
+    tips: tuple[Tip, ...]  # advice for the next matches
+    drills: tuple[Drill, ...]  # practice
     evidence_note: str
     evidence: tuple[EvidenceRound, ...]
     target: float  # success criterion: reach the reference mean
@@ -172,6 +173,7 @@ def _focus_item(
         trend=_trend(period, line, latest),
         start_estimate=period.start_estimate,
         cause=metric.beginner,
+        tips=tuple(content.tip(t) for t in metric.tips),
         drills=tuple(content.drill(d) for d in metric.drills),
         evidence_note=metric.evidence_note,
         evidence=load_evidence(con, metric, latest.match_ids, params.N_EVIDENCE_ROUNDS),

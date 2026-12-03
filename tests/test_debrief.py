@@ -41,7 +41,7 @@ def test_packaged_metrics_have_drills_impact_and_evidence(tmp_path: Path) -> Non
     finally:
         con.close()
     for metric in content.metrics:
-        assert metric.drills, metric.id
+        assert metric.drills and metric.tips, metric.id
         assert {i.metric for i in content.impact} >= {metric.id}
         assert metric.evidence in round_cols, metric.id
         assert metric.evidence_note, metric.id
@@ -60,22 +60,29 @@ def test_content_rejects_broken_links() -> None:
         Content.model_validate(
             _with(impact=[{"metric": "traded_death_rate", "weights": [1.0], "rationale": "x"}])
         )
+    with pytest.raises(ValidationError, match="unknown tips"):
+        Content.model_validate(_with(tips=[]))
     with pytest.raises(ValidationError, match="unknown metric"):
         Content.model_validate(
-            _with(impact=[{"metric": "nope", "weights": [1, 1, 1], "rationale": "x"}])
+            _with(impact=[{"metric": "nope", "weights": [1] * 7, "rationale": "x"}])
         )
-    with pytest.raises(ValidationError, match="start at 0"):
-        Content.model_validate(_with(band_starts=[5000, 10000, 20000]))
+    with pytest.raises(ValidationError, match="increasing"):
+        Content.model_validate(_with(band_starts=[1000, 5000, 5000, 15000, 20000, 25000, 30000]))
+    with pytest.raises(ValidationError, match="greater than or equal to 1"):
+        Content.model_validate(
+            _with(drills=[{"id": "x", "name": "x", "minutes": 0, "where": "x", "steps": "x"}])
+        )
     with pytest.raises(ValidationError, match="between 0 and 1"):
         Impact(metric="x", weights=(1.5,), rationale="x")
 
 
 def test_impact_weight_by_band() -> None:
     c = load_content()
+    assert c.band_starts == (1000, 5000, 10000, 15000, 20000, 25000, 30000)  # Premier colours
     weights = next(i.weights for i in c.impact if i.metric == "moving_rifle_shot_rate")
-    assert c.impact_weight("moving_rifle_shot_rate", 0) == weights[0]
-    assert c.impact_weight("moving_rifle_shot_rate", 9999) == weights[0]
-    assert c.impact_weight("moving_rifle_shot_rate", 10000) == weights[1]
+    assert c.impact_weight("moving_rifle_shot_rate", 500) == weights[0]  # below the first start
+    assert c.impact_weight("moving_rifle_shot_rate", 4999) == weights[0]
+    assert c.impact_weight("moving_rifle_shot_rate", 5000) == weights[1]
     assert c.impact_weight("moving_rifle_shot_rate", 35000) == weights[-1]
     assert c.impact_weight("unknown", 1000) == 0.0
 
@@ -90,6 +97,7 @@ def _content(traded: float, util: float) -> Content:
         version="test",
         metrics=(c.metric("traded_death_rate"), c.metric("utility_damage_per_round")),
         drills=c.drills,
+        tips=c.tips,
         band_starts=(0,),
         impact=(
             Impact(metric="traded_death_rate", weights=(traded,), rationale="test"),
@@ -253,7 +261,7 @@ def test_build_debrief(coach_db: Path) -> None:
     assert d.focus is not None
     assert d.focus.metric.metric_id == "traded_death_rate"
     assert d.focus.metric.session_raw == 0
-    assert d.focus.drills and d.focus.evidence
+    assert d.focus.tips and d.focus.drills and d.focus.evidence
     assert d.focus.target == pytest.approx(d.focus.metric.reference_mean)
     assert Debrief.model_validate_json(d.model_dump_json()) == d
 
@@ -270,6 +278,7 @@ def test_terminal_debrief(coach_db: Path) -> None:
     out = console.export_text()
     assert "This week's focus: Deaths your team traded" in out
     assert "demo_gototick" in out
+    assert "In your next matches" in out and "Practice" in out
     assert "Goal:" in out
     assert "Everything else" in out
     assert d.content_version in out

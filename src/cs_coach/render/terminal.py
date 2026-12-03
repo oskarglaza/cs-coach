@@ -95,14 +95,22 @@ def _focus(f: FocusItem) -> RenderableType:
         Text.from_markup("[bold]Why it matters[/bold]"),
         Padding(Text(_flow(f.cause)), (0, 0, 0, 2)),
     ]
+    if f.tips:
+        parts += [Text(), Text.from_markup("[bold]In your next matches[/bold]")]
+        for t in f.tips:
+            parts += [
+                Padding(Text.from_markup(f"• [bold]{t.name}[/bold]"), (0, 0, 0, 2)),
+                Padding(Text(_flow(t.text)), (0, 0, 0, 4)),
+            ]
     if f.drills:
-        parts += [Text(), Text.from_markup("[bold]What to do[/bold]")]
+        parts += [Text(), Text.from_markup("[bold]Practice[/bold]")]
         for d in f.drills:
-            when = f"{d.minutes} min, {d.where}" if d.minutes else d.where
-            when = when[:1].lower() + when[1:]
+            where = _lower_first(d.where)
             parts += [
                 Padding(
-                    Text.from_markup(f"• [bold]{d.name}[/bold] [dim]({when})[/dim]"),
+                    Text.from_markup(
+                        f"• [bold]{d.name}[/bold] [dim]({d.minutes} min, {where})[/dim]"
+                    ),
                     (0, 0, 0, 2),
                 ),
                 Padding(Text(_flow(d.steps)), (0, 0, 0, 4)),
@@ -111,7 +119,7 @@ def _focus(f: FocusItem) -> RenderableType:
         parts += [
             Text(),
             Text.from_markup(
-                f"[bold]Rounds to watch[/bold] [dim]({f.evidence_note.lower()})[/dim]"
+                f"[bold]Rounds to watch[/bold] [dim]({_lower_first(f.evidence_note)})[/dim]"
             ),
         ]
         parts += [Padding(Text.from_markup(_evidence(e)), (0, 0, 0, 2)) for e in f.evidence]
@@ -169,6 +177,11 @@ def _others(lines: list[MetricLine]) -> RenderableType:
 
 def _date(t: dt.datetime) -> str:
     return f"{t.day} {t:%b}"
+
+
+def _lower_first(text: str) -> str:
+    """Lower-case the first letter only, so names like HE and Premier keep their capitals."""
+    return text[:1].lower() + text[1:]
 
 
 def _flow(text: str) -> str:

@@ -276,6 +276,7 @@ def _core() -> Content:
         version="test",
         metrics=(content.metric("traded_death_rate"), content.metric("utility_damage_per_round")),
         drills=content.drills,
+        tips=content.tips,
     )
 
 

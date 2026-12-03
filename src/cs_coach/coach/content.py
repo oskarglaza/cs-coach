@@ -1,4 +1,5 @@
-"""Coaching content (ADR 0015): metrics, drills and impact weights, from `cs_coach/content/`.
+"""Coaching content (ADR 0015): metrics, drills, tips and impact weights, from
+`cs_coach/content/`.
 
 `content_version` is a hash of every content file, so it changes whenever advice can change and
 nobody has to remember to bump it (ADR 0014, ADR 0025).
@@ -33,6 +34,7 @@ class MetricDef(BaseModel):
     denominator: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
     breakdowns: tuple[Literal["side", "map"], ...] = ()
     drills: tuple[str, ...] = ()
+    tips: tuple[str, ...] = ()
     evidence: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]*$")
     evidence_note: str = ""
     beginner: str
@@ -50,13 +52,25 @@ class MetricDef(BaseModel):
 
 
 class Drill(BaseModel):
+    """Practice: something the player sits down and does for a while (ADR 0027)."""
+
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     id: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
     name: str
-    minutes: int = Field(ge=0)  # 0 = done during normal matches
+    minutes: int = Field(ge=1)
     where: str
     steps: str
+
+
+class Tip(BaseModel):
+    """Advice to absorb and apply in normal matches, with no practice time (ADR 0027)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    id: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
+    name: str
+    text: str
 
 
 class Impact(BaseModel):
@@ -82,6 +96,7 @@ class Content(BaseModel):
     version: str
     metrics: tuple[MetricDef, ...]
     drills: tuple[Drill, ...] = ()
+    tips: tuple[Tip, ...] = ()
     band_starts: tuple[int, ...] = (0,)
     impact: tuple[Impact, ...] = ()
 
@@ -90,23 +105,22 @@ class Content(BaseModel):
         for kind, ids in (
             ("metric", [m.id for m in self.metrics]),
             ("drill", [d.id for d in self.drills]),
+            ("tip", [t.id for t in self.tips]),
             ("impact", [i.metric for i in self.impact]),
         ):
             dupes = sorted({i for i in ids if ids.count(i) > 1})
             if dupes:
                 raise ValueError(f"{kind} ids used more than once: {', '.join(dupes)}")
-        if (
-            not self.band_starts
-            or self.band_starts[0] != 0
-            or list(self.band_starts) != sorted(set(self.band_starts))
-        ):
-            raise ValueError("band_starts must start at 0 and increase")
+        if not self.band_starts or list(self.band_starts) != sorted(set(self.band_starts)):
+            raise ValueError("band_starts must be increasing")
         drill_ids = {d.id for d in self.drills}
+        tip_ids = {t.id for t in self.tips}
         metric_ids = {m.id for m in self.metrics}
         for m in self.metrics:
-            missing = [d for d in m.drills if d not in drill_ids]
-            if missing:
-                raise ValueError(f"{m.id} links to unknown drills: {', '.join(missing)}")
+            for kind, links, known in (("drills", m.drills, drill_ids), ("tips", m.tips, tip_ids)):
+                missing = [x for x in links if x not in known]
+                if missing:
+                    raise ValueError(f"{m.id} links to unknown {kind}: {', '.join(missing)}")
         for i in self.impact:
             if i.metric not in metric_ids:
                 raise ValueError(f"impact for unknown metric {i.metric}")
@@ -120,8 +134,16 @@ class Content(BaseModel):
                 return d
         raise KeyError(drill_id)
 
+    def tip(self, tip_id: str) -> Tip:
+        for t in self.tips:
+            if t.id == tip_id:
+                return t
+        raise KeyError(tip_id)
+
     def impact_weight(self, metric_id: str, rating: float) -> float:
-        """The metric's impact at this rating. A metric with no weights has impact 0."""
+        """The metric's impact at this rating: the weight of the last band starting at or below
+        it, or of the first band for ratings below every start. A metric with no weights has
+        impact 0."""
         for i in self.impact:
             if i.metric == metric_id:
                 return i.weights[max(bisect_right(self.band_starts, rating) - 1, 0)]
@@ -147,12 +169,14 @@ def load_content() -> Content:
 def read_content(root: Traversable) -> Content:
     metrics = _toml(root / "metrics.toml")
     drills = _toml(root / "drills.toml")
+    tips = _toml(root / "tips.toml")
     impact = _toml(root / "impact.toml")
     return Content.model_validate(
         {
             "version": content_version(root),
             "metrics": metrics.get("metric", []),
             "drills": drills.get("drill", []),
+            "tips": tips.get("tip", []),
             "band_starts": impact.get("band_starts", [0]),
             "impact": impact.get("impact", []),
         }

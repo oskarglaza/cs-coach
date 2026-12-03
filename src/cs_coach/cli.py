@@ -26,6 +26,7 @@ from cs_coach.ingest.files import DemoFile, discover_demos
 from cs_coach.ingest.manifest import Manifest, Status
 from cs_coach.ingest.pipeline import IngestReport, ingest
 from cs_coach.ingest.raw import RAW_DIR
+from cs_coach.models.runner import NothingToBuild, db_path, rebuild
 
 app = typer.Typer(
     name="cs-coach",
@@ -75,6 +76,8 @@ def _load() -> Config:
 def _size(path: Path) -> int:
     if not path.exists():
         return 0
+    if path.is_file():
+        return path.stat().st_size
     return sum(p.stat().st_size for p in path.rglob("*") if p.is_file())
 
 
@@ -103,9 +106,37 @@ def main_callback(
         typer.Option("--version", callback=_version, is_eager=True, help="Show the version."),
     ] = False,
 ) -> None:
-    """With no command: read any new demos. (Debriefs arrive in a later version.)"""
+    """With no command: read any new demos, then work out your stats. (Debriefs come later.)"""
     if ctx.invoked_subcommand is None:
         ingest_command()
+        rebuild_command()
+
+
+def user_steamid(config: Config, detection: steam.SteamDetection) -> int | None:
+    if config.steamid:
+        return config.steamid
+    return detection.account.steamid if detection.account else None
+
+
+@app.command("rebuild")
+def rebuild_command() -> None:
+    """Work out your stats again from the demos already read. Safe to run any time."""
+    config = _load()
+    data_dir = config.resolved_data_dir()
+    with console.status("Working out stats..."):
+        try:
+            report = rebuild(data_dir, user_steamid=user_steamid(config, steam.detect()))
+        except NothingToBuild:
+            console.print("No demos read yet, so there are no stats to work out.")
+            return
+        except Exception as e:
+            err.print(
+                "[red]Your demos were read, but working out the stats failed.[/red] "
+                "This is a bug in CS2 Coach, not something you did. Your demos and data are "
+                f"safe. Please report it with this message:\n  {e}"
+            )
+            raise typer.Exit(1) from e
+    console.print(f"Stats updated from {report.n_matches} match(es).")
 
 
 @app.command("ingest")
@@ -212,7 +243,7 @@ def doctor_command() -> None:
     archive_note = "" if config.archive_demos else " (backups are turned off)"
     t.add_row(
         "Disk used",
-        f"{_human(_size(data_dir / RAW_DIR))} data, "
+        f"{_human(_size(data_dir / RAW_DIR) + _size(db_path(data_dir)))} data, "
         f"{_human(_size(archive_dir))} demo backups{archive_note}",
     )
     console.print(t)

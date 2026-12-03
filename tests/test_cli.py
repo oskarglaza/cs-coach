@@ -9,7 +9,9 @@ from typer.testing import CliRunner
 from cs_coach import cli, steam
 from cs_coach.config import CONFIG_ENV_VAR, Config, load_config, save_config
 from cs_coach.ingest import pipeline
+from cs_coach.models.runner import RebuildReport, rebuild
 from tests.conftest import premier
+from tests.synth import SynthMatch
 
 runner = CliRunner()
 
@@ -32,13 +34,20 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, demo_dir: Path) -> Path
         "ingest",
         functools.partial(pipeline.ingest, extractor=premier, parser=("fake", "1")),
     )
+    # The fake demos' tables can't be modelled; rebuilds are tested on synthetic matches.
+    monkeypatch.setattr(cli, "rebuild", _no_rebuild)
     return config_path
 
 
-def test_default_command_ingests(env: Path) -> None:
+def _no_rebuild(data_dir: Path, *, user_steamid: int | None) -> RebuildReport:
+    return RebuildReport(data_dir / "coach.duckdb", 3, ())
+
+
+def test_default_command_ingests_then_rebuilds(env: Path) -> None:
     result = runner.invoke(cli.app, [])
     assert result.exit_code == 0, result.output
     assert "Found 3 demo(s): 3 new." in result.output
+    assert "Stats updated from 3 match(es)." in result.output
     again = runner.invoke(cli.app, ["ingest"])
     assert "no new demos, 3 already read" in again.output
 
@@ -105,3 +114,30 @@ def test_version() -> None:
     result = runner.invoke(cli.app, ["--version"])
     assert result.exit_code == 0
     assert "CS2 Coach" in result.output
+
+
+def test_rebuild_builds_the_database(env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(cli, "rebuild", rebuild)
+    data = load_config(env).resolved_data_dir()
+    empty = runner.invoke(cli.app, ["rebuild"])
+    assert empty.exit_code == 0, empty.output
+    assert "No demos read yet" in empty.output
+
+    m = SynthMatch()
+    m.add_round()
+    m.write(data)
+    result = runner.invoke(cli.app, ["rebuild"])
+    assert result.exit_code == 0, result.output
+    assert "Stats updated from 1 match(es)." in result.output
+    assert (data / "coach.duckdb").exists()
+
+
+def test_rebuild_failure_is_explained(env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def broken(data_dir: Path, *, user_steamid: int | None) -> RebuildReport:
+        raise RuntimeError("model fct_x failed: boom")
+
+    monkeypatch.setattr(cli, "rebuild", broken)
+    result = runner.invoke(cli.app, ["rebuild"])
+    assert result.exit_code == 1
+    assert "not something you did" in result.output
+    assert "model fct_x failed: boom" in result.output

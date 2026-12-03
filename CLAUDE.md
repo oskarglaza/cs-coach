@@ -51,21 +51,21 @@ uv run basedpyright
 
 ## Data contract
 
-**Storage (D6).** Raw: `<data_dir>/raw/<table>/match_id=<sha256>.parquet`, one file per demo per table, immutable. Derived: `<data_dir>/coach.duckdb`, disposable, rebuilt from the raw layer by `cs-coach rebuild`. Archive: `<data_dir>/demos/<match_id>.dem.zst`.
+**Storage (D6, ADR 0022).** Raw: `<data_dir>/raw/<table>/match_id=<sha256>.parquet`, one file per demo per table, written once. Manifest: `<data_dir>/raw/manifest/manifest.parquet` (one file, rewritten atomically after each demo). Derived: `<data_dir>/coach.duckdb`, disposable, rebuilt from the raw layer by `cs-coach rebuild`. Archive: `<data_dir>/demos/<match_id>.dem.zst` plus `<match_id>.dem.info`.
 
 **Keys (D7).** `match_id` = hex SHA-256 of the `.dem`; `steamid` = SteamID64 as `BIGINT`; rounds keyed by `(match_id, round_num)`, 1-based, excluding warm-up and knife rounds; time as `tick` (INT), seconds derived.
 
 **Naming.** snake_case everywhere. `side` ∈ {`'CT'`, `'T'`}. Booleans prefixed `is_`/`has_`. Counts `n_*`. Rates are 0–1 floats named `*_rate`. Ticks `*_tick`, seconds `*_s`.
 
-**Raw tables (grain).** Finalise after Phase 0:
-- `manifest`: one row per demo file seen (`match_id`, `path`, `size_bytes`, `mtime`, `status` ∈ {ingested, skipped, failed}, `reason`, `parser`, `parser_version`, `schema_version`, `ingested_at`)
-- `matches`: one per match (map, mode / `comp_rank_type`, tickrate, final score, n_rounds, demo timestamp)
-- `player_matches`: one per player per match (`steamid`, name, starting side, `rating` (Premier), `rating_type`, `is_user`)
-- `rounds`: one per round (start/freeze-end/end ticks, winner side, reason, equipment value per side)
-- `kills`: one per kill, **including a round-state snapshot** (alive per side, HP per side, equipment value per side, bomb planted/site, time remaining; D13)
-- `damages`, `shots` (with shooter velocity), `grenades` (throw + detonate), `blinds`, `purchases`, `bomb_events`: one per event
-- `death_inventory`: one per death (utility held at the death tick)
-- `positions`: sampled player positions (a few Hz), plus full resolution in short windows before deaths
+**Raw tables (schema version 1, ADR 0022).** Close to demoparser2's output: parser column names, every row carries `match_id` first, ticks/counts/ratings/team numbers pinned to `BIGINT` and SteamIDs to `BIGINT`. Renaming to the conventions above (`rating`, `side`, `round_num`, …) and all cleaning happens in `stg_*`. Only Premier demos (`comp_rank_type = 11`) get raw files; others are `skipped` in the manifest. Bump `SCHEMA_VERSION` in `ingest/raw.py` whenever a raw table changes shape.
+- `manifest`: one row per demo file seen (`path`, `size_bytes`, `mtime_ns`, `match_id`, `status` ∈ {ingested, skipped, failed}, `reason`, `parser`, `parser_version`, `schema_version`, `app_version`, `has_info_file`, `rank_type`, `is_archived`, `ingested_at`)
+- `matches`: one per match (`map_name`, `server_name`, `patch_version`, `match_time` + `match_time_source` ∈ {info_file, file_mtime}, `tickrate`, `n_players`)
+- `player_matches`: one per player per match, at the first freeze end (`steamid`, `name`, `team_num`, `rank` = pre-match CS Rating, 0 = unrated, `comp_rank_type`, `comp_wins`, `rank_if_*`) joined to the match-end `rank_update` (`rank_old`, `rank_new`, `rank_change`, `rank_type_id`, `num_wins`). No `is_user`: the user is a setting, so it's derived in `stg_*`.
+- `round_events`: one per `begin_new_match` / `round_start` / `round_freeze_end` / `buytime_ended` / `round_end` (`event`, `tick`, `round`, `winner`, `reason`); `stg_rounds` assembles one row per round
+- `kills` (`player_death`), `damages` (`player_hurt`, uncapped `dmg_health`), `shots` (`weapon_fire` + shooter velocity, pitch/yaw, scoped, weapon), `blinds` (`player_blind`), `grenades` (5 detonate events, `event`), `bomb_events` (7 events, `event`), `disconnects`: one per event, with `user_`/`attacker_`/`assister_` prefixed XYZ and `team_num`, plus `total_rounds_played`, `is_warmup_period`, `is_bomb_planted`, `game_time`, `round_start_time`
+- `kill_state`: one per player per kill, at kill tick − 1 (`team_num`, `is_alive`, `health`, `armor_value`, `has_helmet`, `has_defuser`, `current_equip_value`, `inventory`); round state (D13) and inventory at death both derive from it
+- `player_round_economy`: one per player per round per `snapshot` ∈ {freeze_end, buytime_end} (`balance`, `cash_spent_this_round`, `current_equip_value`, `round_start_equip_value`, `inventory`); GOTV demos have no purchase event
+- `positions`: one per player per tick at 4 Hz (every 16 ticks) from match start to the last round end (`X`, `Y`, `Z`, `yaw`, `pitch`, `health`, `is_alive`, `team_num`). Full-resolution windows before deaths are deferred (schema version 2 if needed).
 
 **Models (D3).** `stg_*` = typed views over raw Parquet; `int_*` = reusable logic (trades, opening duels, round state); `fct_player_round`, `fct_player_match` (one row per player per match per metric family). One `SELECT` per `.sql` file; the runner wraps it. Dependency order is declared in `models/registry.py`. Data tests are `tests/sql/*.sql` queries that must return zero rows.
 

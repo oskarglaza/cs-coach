@@ -26,3 +26,4 @@ One file per decision; see [0000](0000-record-architecture-decisions.md) for the
 | [0019](0019-mit-licence.md) | MIT licence | Accepted |
 | [0020](0020-python-and-tooling.md) | Python and tooling | Accepted |
 | [0021](0021-trade-window-of-4-seconds.md) | Trade window of 4 seconds | Accepted |
+| [0022](0022-raw-layer-contract.md) | Raw layer contract | Accepted |

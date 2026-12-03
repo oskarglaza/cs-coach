@@ -20,3 +20,7 @@ Raw layer: one Parquet file per demo per table at `<data_dir>/raw/<table>/match_
 ## Revisit if
 
 The raw layer grows enough that per-demo files become a performance problem.
+
+## Amendment (2026-12-03, Phase 1)
+
+The parser adapter may split, join and type-pin parser output before writing (see ADR 0022). The manifest is one Parquet file at `raw/manifest/manifest.parquet`.

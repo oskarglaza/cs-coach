@@ -2,7 +2,7 @@
 
 A local-first, open-source coach for Counter-Strike 2. It reads your own match demos, compares you with the other players in your Premier lobbies, and gives you **one** prioritised thing to work on, with drills and the exact rounds to rewatch.
 
-> **Status: pre-alpha.** Nothing for gamers to install yet. The feasibility spike is done ([findings](docs/spikes/0001-feasibility.md)) and the tool can find and read your demos (Phase 1); stats and the debrief come next.
+> **Status: pre-alpha.** Nothing for gamers to install yet. The feasibility spike is done ([findings](docs/spikes/0001-feasibility.md)) the tool reads your demos (Phase 1) and works out per-match stats that match Leetify on the checked matches (Phase 2); the debrief comes next.
 
 ## Why
 
@@ -22,7 +22,8 @@ Requires [uv](https://docs.astral.sh/uv/).
 ```bash
 uv sync                      # install
 uv run cs-coach doctor       # what it found: Steam, replays folder, SteamID, problems
-uv run cs-coach              # read new demos into the local data folder
+uv run cs-coach              # read new demos, then work out the stats
+uv run cs-coach rebuild      # work out the stats again from demos already read
 uv run cs-coach config       # show settings; `config set`, `config add-folder` to change them
 uv run pytest                # tests
 uv run ruff check . && uv run ruff format --check .

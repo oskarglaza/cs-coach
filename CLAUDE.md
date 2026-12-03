@@ -44,7 +44,10 @@ docs/                 # vision, handover, adr/, spikes/
 uv sync                              # install runtime + dev deps
 uv run cs-coach doctor               # show detected paths/SteamID/problems
 uv run cs-coach                      # ingest new demos → rebuild → debrief
+uv run cs-coach rebuild              # rebuild coach.duckdb from the raw layer
 uv run pytest                        # tests
+# Real-data checks (Azulu's machine only): CS_COACH_TEST_DATA_DIR=<data dir>
+# CS_COACH_TEST_STEAMID=<SteamID64> CS_COACH_TEST_DEMO=<one .dem> uv run pytest
 uv run ruff check . && uv run ruff format --check .
 uv run basedpyright
 ```
@@ -67,7 +70,7 @@ uv run basedpyright
 - `player_round_economy`: one per player per round per `snapshot` ∈ {freeze_end, buytime_end} (`balance`, `cash_spent_this_round`, `current_equip_value`, `round_start_equip_value`, `inventory`); GOTV demos have no purchase event
 - `positions`: one per player per tick at 4 Hz (every 16 ticks) from match start to the last round end (`X`, `Y`, `Z`, `yaw`, `pitch`, `health`, `is_alive`, `team_num`). Full-resolution windows before deaths are deferred (schema version 2 if needed).
 
-**Models (D3).** `stg_*` = typed views over raw Parquet; `int_*` = reusable logic (trades, opening duels, round state); `fct_player_round`, `fct_player_match` (one row per player per match per metric family). One `SELECT` per `.sql` file; the runner wraps it. Dependency order is declared in `models/registry.py`. Data tests are `tests/sql/*.sql` queries that must return zero rows.
+**Models (D3).** `stg_*` = typed views over raw Parquet; `int_*` = reusable logic (trades, opening duels, round state); `fct_player_round` (one row per player per round played), `fct_player_match` (one row per player per match, every `n_*` count next to the rate built from it). One `SELECT` per `.sql` file; the runner wraps it. Dependency order is declared in `models/registry.py`; metric parameters live in `models/params.py` and reach SQL via `coach_settings`. Data tests are `tests/sql/*.sql` queries that must return zero rows. Conventions: ADR 0023. Metric tests build the situation with `tests/synth.py`.
 
 ## Coaching logic (summary)
 

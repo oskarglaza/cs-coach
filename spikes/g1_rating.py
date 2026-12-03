@@ -16,9 +16,7 @@ for t in ["matches", "player_matches", "rank_update", "round_end"]:
         f"CREATE VIEW {t} AS SELECT * FROM read_parquet('{(raw / t).as_posix()}/*.parquet', union_by_name = true)"
     )
 
-print(
-    "Per match: Premier flag, rated players, user's rating, rank field vs rank_update.rank_old"
-)
+print("Per match: Premier flag, rated players, user's rating, rank field vs rank_update.rank_old")
 print(
     con.sql(f"""
     WITH pm AS (SELECT match_id, CAST(steamid AS BIGINT) AS steamid, rank, comp_wins, comp_rank_type FROM player_matches),
@@ -43,9 +41,7 @@ print(
     .to_string()
 )
 
-print(
-    "\nrank_update rows that disagree with the rank field (old value), or with rank_type 11:"
-)
+print("\nrank_update rows that disagree with the rank field (old value), or with rank_type 11:")
 print(
     con.sql("""
     SELECT pm.rank AS rank_field, ru.rank_old, ru.rank_new, ru.rank_change, ru.num_wins, ru.rank_type_id

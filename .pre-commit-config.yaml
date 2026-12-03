@@ -1,0 +1,37 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: check-yaml
+      - id: check-toml
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+
+  - repo: local
+    hooks:
+      # D18: real match data must never be committed, even with `git add -f`.
+      - id: forbid-match-data
+        name: forbid demos, Parquet and DuckDB files
+        language: fail
+        entry: "Match data must not be committed (D18). Put real data in scratch/."
+        files: '\.(dem|dem\.info|zst|parquet|duckdb)$'
+      - id: ruff-check
+        name: ruff check
+        language: system
+        entry: uv run ruff check --fix
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        language: system
+        entry: uv run ruff format
+        types: [python]
+      - id: basedpyright
+        name: basedpyright
+        language: system
+        entry: uv run basedpyright
+        types: [python]
+        pass_filenames: false

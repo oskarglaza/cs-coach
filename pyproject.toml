@@ -3,6 +3,8 @@ name = "cs-coach"
 version = "0.1.0"
 description = "Local-first CS2 coach: compares your demos with your Premier lobbies and pushes one focus at a time."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Oskar Glaza", email = "345027414+oskarglaza@users.noreply.github.com" }
 ]
@@ -23,6 +25,29 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "basedpyright>=1.40.2",
+    "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "PTH", "PL"]
+ignore = ["PLR2004", "PLR0913", "PLR0915"]
+
+[tool.ruff.lint.per-file-ignores]
+"spikes/*" = ["E501", "PLR"]   # throwaway exploration scripts with long inline SQL
+"tests/*" = ["PLR"]
+
+[tool.basedpyright]
+include = ["src", "tests"]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"
+strict = ["src/cs_coach/coach", "src/cs_coach/models"]   # D20
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers"]

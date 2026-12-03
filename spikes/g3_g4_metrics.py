@@ -17,9 +17,7 @@ raw = out / "raw"
 TRADE_WINDOW_S = (
     float(sys.argv[3]) if len(sys.argv) > 3 else 4.0
 )  # 4 s matches Leetify KAST on all 7 checked matches (5 s did not)
-MOVING_SPEED = (
-    80  # units/s; rifles lose accuracy at roughly a third of their max speed (~215-250)
-)
+MOVING_SPEED = 80  # units/s; rifles lose accuracy at roughly a third of their max speed (~215-250)
 RIFLES = "('weapon_ak47','weapon_m4a1','weapon_m4a1_silencer','weapon_galilar','weapon_famas','weapon_aug','weapon_sg556')"
 GRENADE_NAMES = "['Smoke Grenade','Flashbang','High Explosive Grenade','Molotov','Incendiary Grenade','Decoy Grenade']"
 

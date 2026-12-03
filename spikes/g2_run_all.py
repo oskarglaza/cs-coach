@@ -60,7 +60,6 @@ with (out / "g2.jsonl").open("w", encoding="utf-8") as log:
         log.flush()
         print(
             demo.name,
-            rec.get("error", "")[:300]
-            or f"parse {rec['parse_s']}s rss {rec['peak_rss_mb']}MB",
+            rec.get("error", "")[:300] or f"parse {rec['parse_s']}s rss {rec['peak_rss_mb']}MB",
             flush=True,
         )

@@ -121,15 +121,11 @@ def main(demo: Path, out_dir: Path) -> dict[str, Any]:
     timed("round_start", lambda: event(p, "round_start"))
     timed(
         "round_freeze_end",
-        lambda: event(
-            p, "round_freeze_end", other=["total_rounds_played", "is_warmup_period"]
-        ),
+        lambda: event(p, "round_freeze_end", other=["total_rounds_played", "is_warmup_period"]),
     )
     timed(
         "round_end",
-        lambda: event(
-            p, "round_end", other=["is_warmup_period", "total_rounds_played"]
-        ),
+        lambda: event(p, "round_end", other=["is_warmup_period", "total_rounds_played"]),
     )
     timed("round_officially_ended", lambda: event(p, "round_officially_ended"))
     timed("begin_new_match", lambda: event(p, "begin_new_match"))
@@ -147,9 +143,7 @@ def main(demo: Path, out_dir: Path) -> dict[str, Any]:
         )
         df = p.parse_ticks(RANK_PROPS, ticks=[first_tick])
         names = p.parse_player_info()[["steamid", "name"]]
-        df = df.drop(columns=["name"], errors="ignore").merge(
-            names, on="steamid", how="outer"
-        )
+        df = df.drop(columns=["name"], errors="ignore").merge(names, on="steamid", how="outer")
         df["snapshot_tick"] = first_tick
         return df
 
@@ -158,15 +152,11 @@ def main(demo: Path, out_dir: Path) -> dict[str, Any]:
     # Event tables.
     timed(
         "kills",
-        lambda: event(
-            p, "player_death", player=EVENT_PLAYER_PROPS, other=EVENT_OTHER_PROPS
-        ),
+        lambda: event(p, "player_death", player=EVENT_PLAYER_PROPS, other=EVENT_OTHER_PROPS),
     )
     timed(
         "damages",
-        lambda: event(
-            p, "player_hurt", player=EVENT_PLAYER_PROPS, other=EVENT_OTHER_PROPS
-        ),
+        lambda: event(p, "player_hurt", player=EVENT_PLAYER_PROPS, other=EVENT_OTHER_PROPS),
     )
     timed(
         "shots",
@@ -242,9 +232,7 @@ def main(demo: Path, out_dir: Path) -> dict[str, Any]:
     # Per-player economy at freeze end and at buy-time end (no purchase event in GOTV demos).
     def economy() -> pd.DataFrame:
         bt = event(p, "buytime_ended")
-        ticks = sorted(
-            {*map(int, tables["round_freeze_end"]["tick"]), *map(int, bt["tick"])}
-        )
+        ticks = sorted({*map(int, tables["round_freeze_end"]["tick"]), *map(int, bt["tick"])})
         return p.parse_ticks(
             [
                 "team_num",
@@ -263,11 +251,7 @@ def main(demo: Path, out_dir: Path) -> dict[str, Any]:
     # Sampled positions.
     def positions() -> pd.DataFrame:
         all_ticks = p.parse_ticks(["is_alive"], ticks=None)["tick"]
-        ticks = list(
-            range(
-                int(all_ticks.min()), int(all_ticks.max()) + 1, POSITION_EVERY_N_TICKS
-            )
-        )
+        ticks = list(range(int(all_ticks.min()), int(all_ticks.max()) + 1, POSITION_EVERY_N_TICKS))
         return p.parse_ticks(
             ["X", "Y", "Z", "yaw", "pitch", "health", "is_alive", "team_num"],
             ticks=ticks,
@@ -284,8 +268,8 @@ def main(demo: Path, out_dir: Path) -> dict[str, Any]:
     rows: dict[str, int] = {}
     con = duckdb.connect()
     try:
-        for name, df in tables.items():
-            df = df.copy()
+        for name, frame in tables.items():
+            df = frame.copy()
             df["match_id"] = match_id
             target = out_dir / "raw" / name / f"match_id={match_id}.parquet"
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -302,9 +286,7 @@ def main(demo: Path, out_dir: Path) -> dict[str, Any]:
     m["parquet_bytes"] = sum(sizes.values())
     m["parquet_bytes_by_table"] = sizes
     m["rows_by_table"] = rows
-    m["peak_rss_mb"] = round(
-        resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1
-    )
+    m["peak_rss_mb"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1)
     return m
 
 

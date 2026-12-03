@@ -1,0 +1,22 @@
+# 0017. CLI, config and auto-detection
+
+- Status: Accepted
+- Handover ref: D17
+- Date: 2026-12-02
+
+## Context
+
+Gamers shouldn't need to configure anything to get started, but every guess must be overridable.
+
+## Decision
+
+Typer CLI: `cs-coach` (default flow), `ingest`, `rebuild`, `debrief`, `doctor` (detected paths, SteamID, demo counts and problems in plain language), `config`. Config is TOML in the `platformdirs` user config dir; `CS_COACH_CONFIG` overrides the location. Auto-detection: Steam root (Windows registry `HKCU\Software\Valve\Steam\SteamPath`; Linux `~/.local/share/Steam`, `~/.steam/steam`, Flatpak path); libraries from `steamapps/libraryfolders.vdf`; replays at `<library>/steamapps/common/Counter-Strike Global Offensive/game/csgo/replays`; user SteamID64 from `config/loginusers.vdf` (`MostRecent` = 1), confirmed on first run.
+
+## Consequences
+
+- Error messages are written for gamers: what went wrong and what to click or type next.
+- Spike 0001: `loginusers.vdf` detection works on the author's Fedora install. Users may move demos elsewhere (the author keeps them on another drive), so configured folders matter.
+
+## Revisit if
+
+Detection fails for a meaningful share of friends' set-ups.

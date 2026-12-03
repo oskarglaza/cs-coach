@@ -1,0 +1,21 @@
+# 0016. Structured debrief with swappable renderers
+
+- Status: Accepted
+- Handover ref: D16
+- Date: 2026-12-02
+
+## Context
+
+The same advice should reach the terminal now and a double-clickable HTML file later. Evidence.dev needs Node, which 0002 rules out.
+
+## Decision
+
+The coach returns a typed `Debrief` object (Pydantic, JSON-serialisable). Renderers: terminal via Rich (MVP); a static self-contained HTML file later (Phase 5). Any later interactive UI must run on the user's machine and respect 0002.
+
+## Consequences
+
+- Rendering is tested separately from coaching logic.
+
+## Revisit if
+
+Users need interactivity a static file can't give.

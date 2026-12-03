@@ -2,7 +2,7 @@
 
 Local-first, open-source CS2 coach: parses a player's own demos, compares them with the other players in their lobbies at the same Premier rating, and pushes one prioritised, actionable focus at a time.
 
-**Start here:** `docs/handover.md` (decisions D1–D20, Phase 0 gates, first tasks) → `docs/product-vision.md` (what and why) → `docs/adr/` (once created, the source of truth for decisions).
+**Start here:** `docs/handover.md` (context, Phase 0 gates, open questions) → `docs/product-vision.md` (what and why) → `docs/adr/` (the source of truth for decisions; D1–D20 = ADR 0001–0020).
 
 ## People and platforms
 

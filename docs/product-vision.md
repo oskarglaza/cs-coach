@@ -143,7 +143,7 @@ Full rationale: `docs/handover.md`, decisions D1–D20.
 
 **Data acquisition**
 - MVP: manual download (CS2 → Watch → Your Matches → Download). The tool reads demos where CS2 puts them (`…/game/csgo/replays`, auto-detected, including Flatpak Steam) or any configured folder. It never moves or deletes the user's files.
-- Valve doesn't keep demos indefinitely, so download soon after playing. Automatic download via share codes is investigated in Phase 4.
+- Valve doesn't keep demos indefinitely, so download soon after playing. Automatic download was investigated in Phase 4 (spike 0002); every route needs a Game Coordinator client or the user's Steam login, so download stays manual (ADR 0028).
 
 **Ingestion and storage**
 - Match identity = SHA-256 of the `.dem` file. Ingestion is idempotent; a manifest records file hash, parser version and schema version, so every number is traceable.

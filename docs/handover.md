@@ -56,7 +56,7 @@ Also record the raw schema the spike ended up needing; it becomes the Phase 1 da
 
 ## Still open (not blocking Phase 0–3)
 
-- Automatic demo download that friends can set up (share codes + game authentication code; cs-demo-downloader-style approaches need a secondary Steam account). Phase 4.
+- Automatic demo download: investigated in spike 0002; cs-coach doesn't download; the author uses CS Demo Manager (ADR 0028).
 - Windows install path for friends: one-line `uv`-based installer vs packaged executable (PyInstaller/Nuitka). Phase 5. The D2 wheel rule keeps both options open.
 - Public name: is "CS2" in the name acceptable under Valve's trademark guidelines before public release? "Leetify" must not be in the name.
 - Show archive disk usage to the user (always, or only when free space is low or the archive is large). Low priority; from spike 0001.

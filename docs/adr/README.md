@@ -32,3 +32,4 @@ One file per decision; see [0000](0000-record-architecture-decisions.md) for the
 | [0025](0025-coaching-core-metrics-references-and-shrinkage.md) | Coaching core: first metrics, reference pool and shrinkage estimators | Accepted |
 | [0026](0026-priority-sticky-focus-and-the-first-debrief.md) | Priority, sticky focus and the first debrief | Accepted |
 | [0027](0027-tips-and-premier-rating-bands.md) | Tips apart from drills; impact weights per Premier colour band | Accepted |
+| [0028](0028-demo-download-stays-manual.md) | Demo download stays manual | Accepted |

@@ -6,7 +6,7 @@ One file per decision; see [0000](0000-record-architecture-decisions.md) for the
 |---|---|---|
 | [0000](0000-record-architecture-decisions.md) | Record architecture decisions | Accepted |
 | [0001](0001-platforms-windows-first-linux-supported.md) | Platforms: Windows first, Linux supported | Amended: Windows deferred to Phase 5 |
-| [0002](0002-small-runtime-with-prebuilt-wheels-only.md) | Small runtime with prebuilt wheels only | Accepted |
+| [0002](0002-small-runtime-with-prebuilt-wheels-only.md) | Small runtime with prebuilt wheels only | Amended: tiered dependency rule |
 | [0003](0003-sql-models-as-plain-files-with-a-small-runner-not-dbt.md) | SQL models as plain files with a small runner, not dbt | Accepted |
 | [0004](0004-no-orchestrator-the-cli-runs-the-pipeline.md) | No orchestrator: the CLI runs the pipeline | Accepted |
 | [0005](0005-demoparser2-as-the-only-runtime-parser-behind-an-adapter.md) | demoparser2 as the only runtime parser, behind an adapter | Accepted |

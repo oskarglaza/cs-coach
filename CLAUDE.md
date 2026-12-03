@@ -12,7 +12,7 @@ Local-first, open-source CS2 coach: parses a player's own demos, compares them w
 
 ## Hard rules
 
-1. **Runtime stays small (D2).** Runtime dependencies must ship prebuilt wheels for Windows and Linux. No dbt, Dagster, Node, Docker or services. Ask before adding any runtime dependency.
+1. **Runtime stays small (D2, ADR 0002 amendment).** Runtime dependencies must ship prebuilt wheels for Windows and Linux. No dbt, Dagster, Node, Docker, services or network calls. Pre-approved: demoparser2, DuckDB, Typer, Rich, Pydantic, Jinja2, platformdirs, zstandard. A small, well-maintained, MIT-compatible library (≤ ~10 MB with its dependencies) may be added with a note in the commit message; ask before anything heavier, native without full wheel coverage, or overlapping a core piece.
 2. **Cross-platform (D1).** `pathlib`, `platformdirs`, explicit `encoding="utf-8"`, no shelling out, close DuckDB connections promptly. CI runs on Ubuntu only: Windows is out of the MVP and returns in Phase 5 (ADR 0001 amendment), so keep these habits but don't spend effort on Windows-specific work before then.
 3. **Deterministic (D14).** No randomness without a fixed seed, no LLM calls, no wall-clock dependence in metrics or focus selection. Same demos + code version + content version → same output.
 4. **Privacy (D18).** Never commit `.dem`/`.dem.zst`, real-match Parquet or DuckDB files, other players' SteamIDs or names, configs or keys. Fixtures must be tiny and anonymised or synthetic. Real-data exploration goes in git-ignored `scratch/`.

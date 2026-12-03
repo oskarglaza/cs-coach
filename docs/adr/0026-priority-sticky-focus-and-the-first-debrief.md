@@ -33,7 +33,7 @@ ADR 0025 gives a shrunk estimate and a standing per metric. Phase 3 then needs t
   - every metric, highest priority first.
   The user's SteamID is not stored in it.
 - **Terminal renderer** (`render/terminal.py`, Rich). Plain words, "players near your rating", percentiles only past the effective-sample bar, and "early estimate" labels.
-  - Text is assembled in Python, not Jinja2 templates as ADR 0015 suggested, to avoid a new runtime dependency (ADR 0002).
+  - Text is assembled in Python, not Jinja2 templates as ADR 0015 suggested. The stated reason, avoiding a new runtime dependency, was a misreading: ADR 0002 already approved Jinja2 (see its 2026-12-03 amendment). Python strings are enough for the terminal for now.
   - Revisit when wording needs to be edited without touching code.
 - **CLI.** Plain `cs-coach` reads new demos, rebuilds and shows the debrief. `cs-coach debrief` shows it from the data already read, and rebuilds first when the stats were built for a different SteamID.
   - Instead of a first-run confirmation prompt (ADR 0017), the debrief ends with a one-line note naming the auto-detected Steam account and how to change it. No prompt, nothing to answer.

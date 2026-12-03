@@ -1,0 +1,99 @@
+# The metrics the coach can give advice on (ADR 0015). Editing this file changes the
+# content_version, so the same demos can give different advice: review changes like code.
+#
+# Each metric is built from two columns of fct_player_match:
+#   kind = "rate"        numerator / denominator, both counts (n_*); shrunk with a beta-binomial.
+#   kind = "continuous"  a per-round value: numerator is a column of fct_player_round summed
+#                        over the match, denominator is always n_rounds; shrunk normal-normal.
+# direction = "higher" when a bigger number is better, "lower" when a smaller one is.
+# breakdowns lists the splits the metric supports later (side, map); drills are ids in drills.toml.
+#
+# Phase 3 starts with a small core (ADR 0025). Add metrics one at a time, with a test.
+
+[[metric]]
+id = "traded_death_rate"
+name = "Deaths your team traded"
+unit = "% of deaths"
+kind = "rate"
+direction = "higher"
+numerator = "n_traded_deaths"
+denominator = "n_deaths_to_enemies"
+breakdowns = ["side", "map"]
+drills = []
+beginner = """
+When you die, does a teammate kill your killer within a few seconds? If not, you died alone \
+and your team lost a player for nothing. Playing close enough to a teammate that they can \
+punish your death turns lost duels into even trades."""
+advanced = """
+Share of your deaths to an enemy where a teammate killed your killer within the trade window \
+(4 s, ADR 0021). Low values usually mean taking fights too far from support or peeking first \
+without a teammate ready to swing."""
+
+[[metric]]
+id = "opening_win_rate"
+name = "Opening duels won"
+unit = "% of opening duels"
+kind = "rate"
+direction = "higher"
+numerator = "n_opening_wins"
+denominator = "n_opening_attempts"
+breakdowns = ["side", "map"]
+drills = []
+beginner = """
+The first kill of a round matters a lot: the team that gets it usually wins the round. When \
+you are in that first fight, how often do you win it?"""
+advanced = """
+Share of rounds' first kills involving you that you got. Read it next to how often you take \
+the opening duel: a low win rate with many attempts points to peeking too aggressively."""
+
+[[metric]]
+id = "moving_rifle_shot_rate"
+name = "Rifle shots while moving"
+unit = "% of rifle shots"
+kind = "rate"
+direction = "lower"
+numerator = "n_rifle_shots_moving"
+denominator = "n_rifle_shots"
+breakdowns = ["side", "map"]
+drills = []
+beginner = """
+Rifles are only accurate when you stand still. Shots fired while moving mostly miss, so \
+stop (counter-strafe) before you shoot."""
+advanced = """
+Share of rifle shots fired above the moving-speed threshold (80 u/s horizontal). High values \
+mean shooting before the counter-strafe finishes, or spraying while walking."""
+
+[[metric]]
+id = "unused_utility_death_rate"
+name = "Deaths holding grenades"
+unit = "% of deaths"
+kind = "rate"
+direction = "lower"
+numerator = "n_deaths_with_utility"
+denominator = "n_deaths_to_enemies"
+breakdowns = ["side", "map"]
+drills = []
+beginner = """
+Grenades you die with are money thrown away. A flash or smoke thrown before a fight often \
+wins it; one still in your pocket when you die does nothing."""
+advanced = """
+Share of your deaths to an enemy where you still held at least one grenade. Some is \
+unavoidable (saving a smoke for a retake); a lot means utility isn't part of how you take \
+fights."""
+
+[[metric]]
+id = "utility_damage_per_round"
+name = "Grenade damage per round"
+unit = "HP per round"
+kind = "continuous"
+direction = "higher"
+numerator = "utility_damage"
+denominator = "n_rounds"
+breakdowns = ["side", "map"]
+drills = []
+beginner = """
+Damage your HE grenades and molotovs do to enemies, per round. Damaged enemies are easier to \
+kill, and fire pushes them off the spots they want to hold."""
+advanced = """
+HE and fire damage to enemies per round played. It rewards thrown, well-placed damage \
+utility; it doesn't capture flashes or smokes."""

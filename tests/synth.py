@@ -57,6 +57,7 @@ class SynthMatch:
     match_id: str = "a" * 64
     tickrate: int = 64
     map_name: str = "de_synth"
+    match_time: dt.datetime = dt.datetime(2026, 1, 1, 20, 0, tzinfo=dt.UTC)
     halftime: int | None = None
     n_players: int = 10
     ratings: dict[int, int] = field(default_factory=dict[int, int])
@@ -248,7 +249,7 @@ class SynthMatch:
         self.rows["matches"] = [
             {
                 "map_name": self.map_name,
-                "match_time": dt.datetime(2026, 1, 1, 20, 0, tzinfo=dt.UTC),
+                "match_time": self.match_time,
                 "match_time_source": "file_mtime",
                 "tickrate": self.tickrate,
                 "n_players": self.n_players,

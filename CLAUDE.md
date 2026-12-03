@@ -2,7 +2,7 @@
 
 Local-first, open-source CS2 coach: parses a player's own demos, compares them with the other players in their lobbies at the same Premier rating, and pushes one prioritised, actionable focus at a time.
 
-**Start here:** `docs/handover.md` (context, Phase 0 gates, open questions) → `docs/product-vision.md` (what and why) → `docs/adr/` (the source of truth for decisions; D1–D20 = ADR 0001–0020).
+**Start here:** `docs/handover.md` (context, Phase 0 gates, open questions) → `docs/product-vision.md` (what and why) → `docs/roadmap.md` (tasks; status on GitHub, see "Tracking") → `docs/adr/` (the source of truth for decisions; D1–D20 = ADR 0001–0020).
 
 ## People and platforms
 
@@ -35,7 +35,7 @@ src/cs_coach/
   content/            # metrics.toml, drills.toml, impact.toml (text is assembled in render/, ADR 0026)
 tests/                # pytest; fixtures/ = tiny anonymised Parquet
 spikes/               # throwaway exploration scripts (no outputs committed)
-docs/                 # vision, handover, adr/, spikes/
+docs/                 # vision, handover, roadmap, adr/, spikes/
 ```
 
 ## Commands (once scaffolded)
@@ -88,3 +88,13 @@ uv run basedpyright
 - Tests first for metric logic: build a fixture that reproduces the situation (e.g. a trade within 4 s) and assert the metric.
 - When a change affects a decision, update or add an ADR in the same change.
 - When unsure about a product or design choice, ask Azulu rather than guessing; for routine engineering choices, decide and note it in the PR or commit.
+
+## Tracking
+
+`docs/roadmap.md` holds each task's text and acceptance check; GitHub holds the status. Phases are milestones, each task is an issue titled `N.M Title` in `oskarglaza/cs-coach`, and the [CS2 Coach project](https://github.com/users/oskarglaza/projects/2) shows progress. The repo is public: issues follow rule 4 (no other players' names or SteamIDs, no match data).
+
+- What's next: `gh issue list --state open --milestone "<phase>"`; an issue's blockers: `gh api repos/oskarglaza/cs-coach/issues/<N>/dependencies/blocked_by --jq '.[].number'`.
+- Finishing a task: put `Closes #N` in the commit message; pushing to `main` closes the issue.
+- A new task gets a roadmap entry, an issue and an `Issue: [#N]` line (reference defined at the bottom of `roadmap.md`) in the same change, plus labels from: ingest, models, coach, content, render, cli, build, docs.
+- A task that can't start or finish until another is done gets a blocked-by link: `gh api -X POST repos/oskarglaza/cs-coach/issues/<N>/dependencies/blocked_by -F issue_id=<blocker's REST id>`.
+- Changing an acceptance check: update the issue body too. Don't rename a roadmap heading that an issue links to.

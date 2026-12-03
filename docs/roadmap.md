@@ -1,10 +1,12 @@
 # Roadmap
 
-The phases come from `product-vision.md` §13. This file holds each task's text and acceptance check. GitHub holds the status: each phase is a milestone, each task is an issue (`N.M Title`), and the [project board](https://github.com/users/oskarglaza/projects) shows progress. If an issue and this file differ, this file wins.
+The phases come from `product-vision.md` §13. This file holds each task's text and acceptance check. GitHub holds the status: each phase is a milestone, each task is an issue (`N.M Title`), and the [project board](https://github.com/users/oskarglaza/projects/2) shows progress. If an issue and this file differ, this file wins.
 
 ## Phase 0 — spike
 
 ### 0.1 Feasibility spike (G1–G4)
+
+Issue: [#1]
 
 Parse 5–10 of Azulu's Premier demos and pass the gates in `handover.md`: rating in the demo, sizes and speed, metric feasibility, and "when do I die untraded?".
 
@@ -14,11 +16,15 @@ Parse 5–10 of Azulu's Premier demos and pass the gates in `handover.md`: ratin
 
 ### 1.1 Scaffold
 
+Issue: [#2]
+
 uv `src/` layout, MIT licence, privacy-safe `.gitignore`, ruff, basedpyright, pre-commit, CI and a minimal README (ADRs 0018–0020).
 
 **Acceptance check:** CI passes on a clean clone.
 
 ### 1.2 Decision records
+
+Issue: [#3]
 
 Split D1–D20 into ADRs 0001–0020 and add 0021 (trade window).
 
@@ -26,11 +32,15 @@ Split D1–D20 into ADRs 0001–0020 and add 0021 (trade window).
 
 ### 1.3 Raw data contract
 
+Issue: [#4]
+
 Settle the raw tables, keys and types (ADR 0022).
 
 **Acceptance check:** ADR 0022 and the data contract in `CLAUDE.md` agree.
 
 ### 1.4 Settings and Steam auto-detection
+
+Issue: [#5]
 
 TOML settings via platformdirs; detect the Steam root, libraries, replays folder and SteamID64, Flatpak included; `archive_dir` (ADRs 0017, 0008).
 
@@ -38,11 +48,15 @@ TOML settings via platformdirs; detect the Steam root, libraries, replays folder
 
 ### 1.5 Ingest demos into the raw layer
 
+Issue: [#6]
+
 Discover, hash, extract with demoparser2, write Parquet and the manifest, archive as `.dem.zst`. Premier only; idempotent.
 
 **Acceptance check:** ingesting the same folder twice writes nothing the second time; non-Premier demos are `skipped`.
 
 ### 1.6 CLI: ingest, doctor, config
+
+Issue: [#7]
 
 Typer commands with messages a gamer can follow.
 
@@ -52,17 +66,23 @@ Typer commands with messages a gamer can follow.
 
 ### 2.1 SQL models, runner and data tests
 
+Issue: [#8]
+
 `stg_*` → `int_*` → `fct_*`, an explicit registry, and SQL data tests run by pytest (ADRs 0003, 0023).
 
 **Acceptance check:** `uv run pytest` builds every model and every data test returns zero rows.
 
 ### 2.2 Rebuild command
 
+Issue: [#9]
+
 `cs-coach rebuild`, and a rebuild after each ingest.
 
 **Acceptance check:** deleting `coach.duckdb` and running `rebuild` gives the same numbers.
 
 ### 2.3 Validate against an independent parser
+
+Issue: [#10]
 
 Check every player's basic stats against CS Demo Manager's analyser (ADR 0024).
 
@@ -72,11 +92,15 @@ Check every player's basic stats against CS Demo Manager's analyser (ADR 0024).
 
 ### 3.1 Metric registry, reference pool and shrinkage
 
+Issue: [#11]
+
 Five core metrics, the Gaussian-weighted reference pool and empirical-Bayes shrinkage (ADR 0025).
 
 **Acceptance check:** tests cover the kernel weights, both shrinkage kinds and the display thresholds.
 
 ### 3.2 Priority, sticky focus and the terminal debrief
+
+Issue: [#12]
 
 Priority = gap × impact, sessions and sticky focus by replay, evidence rounds, the `Debrief` object and the Rich renderer; plain `cs-coach` and `cs-coach debrief` (ADR 0026).
 
@@ -84,11 +108,15 @@ Priority = gap × impact, sessions and sticky focus by replay, evidence rounds, 
 
 ### 3.3 Review drills and impact weights
 
+Issue: [#13]
+
 `content/drills.toml` and `content/impact.toml` are drafts by Claude. Azulu reviews them: wording a gamer understands, drills that are practical, weights with a believable rationale.
 
 **Acceptance check:** Azulu signs off both files; changes go in one commit.
 
 ### 3.4 Two weeks of real play
+
+Issue: [#14]
 
 Play as usual and run `cs-coach` after each session. Keep notes (in `scratch/`, not committed) on whether the focus switches too often or too rarely, whether "solved at the median" is the right bar, and whether the advice points at things that lose rounds.
 
@@ -96,11 +124,15 @@ Play as usual and run `cs-coach` after each session. Keep notes (in `scratch/`, 
 
 ### 3.5 Tune the coaching parameters
 
+Issue: [#15]
+
 From the 3.4 verdict: kernel bandwidth and bracket offset, display thresholds, session gap, focus-switch rules (handover "Still open"; ADRs 0010, 0011, 0014, 0026).
 
 **Acceptance check:** changed values in `coach/params.py` with the reason in the commit or an ADR amendment.
 
 ### 3.6 More metrics
+
+Issue: [#16]
 
 Add the Tier A/B candidates that 3.4 shows are worth it (for example trade-kill rate, deaths at man advantage, flash effectiveness, buy discipline). Each with a synth test, an evidence column, drills and impact weights.
 
@@ -110,17 +142,23 @@ Add the Tier A/B candidates that 3.4 shows are worth it (for example trade-kill 
 
 ### 4.1 Watch mode
 
+Issue: [#17]
+
 `cs-coach watch`: notice new demos, ingest, rebuild and show the debrief when a session ends (ADR 0004).
 
 **Acceptance check:** dropping a demo into the replays folder produces a debrief without another command.
 
 ### 4.2 Investigate automatic demo download
 
+Issue: [#18]
+
 How a friend could set up automatic download (share codes, game authentication code, whether a secondary Steam account is needed). Investigation only.
 
 **Acceptance check:** a spike note and an ADR with a recommendation, or a reason to stay manual.
 
 ### 4.3 Show archive disk usage
+
+Issue: [#19]
 
 Tell the user how much disk the demo archive uses, always or only when it matters (spike 0001). Low priority.
 
@@ -130,11 +168,15 @@ Tell the user how much disk the demo archive uses, always or only when it matter
 
 ### 5.1 Windows back in CI
 
+Issue: [#20]
+
 Re-add `windows-latest` to the test matrix and fix what it finds (ADR 0001 amendment).
 
 **Acceptance check:** CI passes on Ubuntu and Windows.
 
 ### 5.2 Windows install path
+
+Issue: [#21]
 
 Decide between a one-line `uv` installer and a packaged executable, and build it.
 
@@ -142,11 +184,15 @@ Decide between a one-line `uv` installer and a packaged executable, and build it
 
 ### 5.3 Static HTML report
 
+Issue: [#22]
+
 A second renderer for the `Debrief`: one self-contained HTML file a gamer can double-click (ADR 0016).
 
 **Acceptance check:** the HTML report shows the same items as the terminal debrief, with no network access needed.
 
 ### 5.4 Gamer-facing README
+
+Issue: [#23]
 
 Install, first run, and what the debrief means, for someone who has never opened a terminal on purpose.
 
@@ -154,11 +200,15 @@ Install, first run, and what the debrief means, for someone who has never opened
 
 ### 5.5 Friends' archive default
 
+Issue: [#24]
+
 Review whether archiving should stay on by default for friends (ADR 0008).
 
 **Acceptance check:** ADR 0008 amended or confirmed.
 
 ### 5.6 Public name
+
+Issue: [#25]
 
 Check whether "CS2" in the name is acceptable under Valve's trademark guidelines before a public release.
 
@@ -168,6 +218,35 @@ Check whether "CS2" in the name is acceptable under Valve's trademark guidelines
 
 ### 6.1 Round win-probability impact model
 
+Issue: [#26]
+
 Learn impact from round state at every kill (ADR 0013) instead of hand-set weights (ADR 0012).
 
 **Acceptance check:** an ADR comparing the learned model with the hand-set weights on real data.
+
+[#1]: https://github.com/oskarglaza/cs-coach/issues/1
+[#2]: https://github.com/oskarglaza/cs-coach/issues/2
+[#3]: https://github.com/oskarglaza/cs-coach/issues/3
+[#4]: https://github.com/oskarglaza/cs-coach/issues/4
+[#5]: https://github.com/oskarglaza/cs-coach/issues/5
+[#6]: https://github.com/oskarglaza/cs-coach/issues/6
+[#7]: https://github.com/oskarglaza/cs-coach/issues/7
+[#8]: https://github.com/oskarglaza/cs-coach/issues/8
+[#9]: https://github.com/oskarglaza/cs-coach/issues/9
+[#10]: https://github.com/oskarglaza/cs-coach/issues/10
+[#11]: https://github.com/oskarglaza/cs-coach/issues/11
+[#12]: https://github.com/oskarglaza/cs-coach/issues/12
+[#13]: https://github.com/oskarglaza/cs-coach/issues/13
+[#14]: https://github.com/oskarglaza/cs-coach/issues/14
+[#15]: https://github.com/oskarglaza/cs-coach/issues/15
+[#16]: https://github.com/oskarglaza/cs-coach/issues/16
+[#17]: https://github.com/oskarglaza/cs-coach/issues/17
+[#18]: https://github.com/oskarglaza/cs-coach/issues/18
+[#19]: https://github.com/oskarglaza/cs-coach/issues/19
+[#20]: https://github.com/oskarglaza/cs-coach/issues/20
+[#21]: https://github.com/oskarglaza/cs-coach/issues/21
+[#22]: https://github.com/oskarglaza/cs-coach/issues/22
+[#23]: https://github.com/oskarglaza/cs-coach/issues/23
+[#24]: https://github.com/oskarglaza/cs-coach/issues/24
+[#25]: https://github.com/oskarglaza/cs-coach/issues/25
+[#26]: https://github.com/oskarglaza/cs-coach/issues/26

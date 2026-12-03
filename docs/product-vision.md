@@ -172,7 +172,7 @@ Full rationale: `docs/handover.md`, decisions D1–D20.
 0. **Spike:** parse 5–10 own Premier demos; pass the gates in the handover (rating field, sizes, metric feasibility) and answer "when do I die untraded?".
 1. **Ingestion:** repo scaffold, CLI, auto-detection, Parquet + manifest, tests, CI.
 2. **Modelling:** SQL models and data tests; check against CS Demo Manager and Leetify.
-3. **First debrief:** metrics registry, references, shrinkage, heuristic impact, sticky focus, terminal debrief; then two weeks of real play before building more.
+3. **First debrief:** metrics registry, references, shrinkage, heuristic impact, sticky focus, terminal debrief; then a trial of real play (30 matches) before building more.
 4. **Convenience:** one-command flow, watch mode, investigate automatic demo download.
 5. **Sharing:** Windows support and CI, Windows install path, static HTML report, gamer-facing README.
 6. **Stretch (ML):** round win-probability model as the impact definition.

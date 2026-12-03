@@ -118,9 +118,9 @@ Issue: [#13]
 
 Issue: [#14]
 
-Play as usual and run `cs-coach` after each session. Keep notes (in `scratch/`, not committed) on whether the focus switches too often or too rarely, whether "solved at the median" is the right bar, and whether the advice points at things that lose rounds.
+Play as usual and run `cs-coach` after each session (or leave `cs-coach watch` running, once 4.1 lands). The trial is counted in matches, not days: the coach learns per match, and a quiet week shouldn't stretch it or a busy one cut it short. It starts after the 11 demos already read on 3 December. Keep notes (in `scratch/`, not committed) on whether the focus switches too often or too rarely, whether "solved at the median" is the right bar, and whether the advice points at things that lose rounds.
 
-**Acceptance check:** two weeks of sessions played; a short written verdict on what to tune or change.
+**Acceptance check:** at least 30 new Premier matches over at least 8 sessions; a short written verdict on what to tune or change. If no focus has lasted 7 days by then, the verdict says the overtake rule went untested.
 
 ### 3.5 Tune the coaching parameters
 

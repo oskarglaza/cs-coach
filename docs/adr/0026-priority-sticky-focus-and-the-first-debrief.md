@@ -5,7 +5,7 @@
 
 ## Context
 
-ADR 0025 gives a shrunk estimate and a standing per metric. Phase 3 then needs to turn those into one piece of advice: what matters most (ADR 0012), a focus that doesn't flip every session (ADR 0014), and a debrief whose items each go cause → drill → evidence → success criterion (ADR 0016). The rules below are first drafts to tune over two weeks of real play.
+ADR 0025 gives a shrunk estimate and a standing per metric. Phase 3 then needs to turn those into one piece of advice: what matters most (ADR 0012), a focus that doesn't flip every session (ADR 0014), and a debrief whose items each go cause → drill → evidence → success criterion (ADR 0016). The rules below are first drafts to tune over a trial of real play (roadmap 3.4: 30 matches).
 
 ## Decision
 

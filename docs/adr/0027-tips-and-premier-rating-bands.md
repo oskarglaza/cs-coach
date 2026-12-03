@@ -35,7 +35,7 @@ The author reviewed the draft drills and impact weights (ADR 0026, roadmap 3.3).
 ## Consequences
 
 - With 11 matches (centre about 1,650, grey), the focus history is: rifle shots while moving (from the first session, 19 Nov), solved on 3 Dec, then grenade damage. Trading now has a higher priority but hasn't overtaken under the 7-day rule.
-- A first focus can come from a single match. Worth judging in the two weeks of play (roadmap 3.4) and possibly tuning (3.5), for example a minimum number of matches before the first focus.
+- A first focus can come from a single match. Worth judging in the real-play trial (roadmap 3.4) and possibly tuning (3.5), for example a minimum number of matches before the first focus.
 - Showing tips outside the debrief (after a match, a tip queue, pictures, tailoring) is a later task.
 
 ## Revisit if

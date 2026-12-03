@@ -33,6 +33,15 @@ def test_round_trip_only_writes_changes(tmp_path: Path) -> None:
     assert cfg.load_config(path) == c
 
 
+def test_round_trip_survives_awkward_paths(tmp_path: Path) -> None:
+    # Backslashes, both quote marks, a tab and a carriage return must all come back intact.
+    awkward = [r"C:\Users\me\CS replays", 'say "hi"', "it's", "tab\there", "cr\rhere"]
+    c = cfg.Config(demo_folders=[Path(s) for s in awkward])
+    path = tmp_path / "config.toml"
+    cfg.save_config(c, path)
+    assert cfg.load_config(path) == c
+
+
 def test_env_var_overrides_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv(cfg.CONFIG_ENV_VAR, str(tmp_path / "x.toml"))
     assert cfg.default_config_path() == tmp_path / "x.toml"

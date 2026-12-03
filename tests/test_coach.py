@@ -130,6 +130,16 @@ def test_regularized_beta_handles_strong_priors_and_edges() -> None:
     assert regularized_beta(1.0, 3, 4) == 1.0
 
 
+@pytest.mark.parametrize("a", [0.3, 1.0, 2.5, 12.0, 80.0, 600.0])
+@pytest.mark.parametrize("b", [0.5, 1.0, 4.0, 30.0, 250.0, 900.0])
+def test_regularized_beta_matches_scipy(a: float, b: float) -> None:
+    # SciPy is a dev dependency only (ADR 0002 amendment): the runtime keeps its own Beta CDF.
+    special = pytest.importorskip("scipy.special")
+    for x in (1e-4, 0.01, 0.1, 0.25, 0.5, 0.62, 0.9, 0.999):
+        expected = float(special.betainc(a, b, x))
+        assert regularized_beta(x, a, b) == pytest.approx(expected, rel=1e-9, abs=1e-12)
+
+
 def test_kish_ess() -> None:
     assert kish_ess([1.0] * 40) == pytest.approx(40)
     assert kish_ess([1.0, 1e-6, 1e-6]) == pytest.approx(1, abs=1e-3)

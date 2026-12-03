@@ -9,9 +9,9 @@ from __future__ import annotations
 import os
 import tomllib
 from pathlib import Path
-from typing import Any
 
 import platformdirs
+import tomli_w
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 APP_NAME = "cs-coach"
@@ -111,37 +111,14 @@ def save_config(config: Config, path: Path | None = None) -> Path:
     """Write only the settings that differ from the defaults, atomically."""
     path = path or default_config_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    defaults = Config()
-    lines = ["# CS2 Coach settings. Edit with `cs-coach config set` or a text editor.", ""]
-    for name in Config.model_fields:
-        value = getattr(config, name)
-        if value != getattr(defaults, name):
-            lines.append(f"{name} = {_toml_value(value)}")
+    values = config.model_dump(mode="json")
+    defaults = Config().model_dump(mode="json")
+    changed = {name: v for name, v in values.items() if v != defaults[name]}
+    header = "# CS2 Coach settings. Edit with `cs-coach config set` or a text editor.\n\n"
     tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    tmp.write_text(header + tomli_w.dumps(changed), encoding="utf-8")
     tmp.replace(path)
     return path
-
-
-def _toml_value(value: Any) -> str:
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    if isinstance(value, int):
-        return str(value)
-    if isinstance(value, Path):
-        return _toml_string(str(value))
-    if isinstance(value, str):
-        return _toml_string(value)
-    if isinstance(value, list):
-        return "[" + ", ".join(_toml_value(v) for v in value) + "]"  # pyright: ignore[reportUnknownVariableType]
-    raise TypeError(f"can't write {type(value).__name__} to TOML")
-
-
-def _toml_string(s: str) -> str:
-    # Literal strings keep Windows backslashes readable; fall back to escaping if needed.
-    if "'" not in s and "\n" not in s:
-        return f"'{s}'"
-    return '"' + s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
 
 
 def set_value(config: Config, key: str, raw: str) -> Config:

@@ -1,7 +1,7 @@
 """The user's own numbers on the spike's 8 Premier demos match spike 0001's validated table
 (ADR, KAST and deaths checked against Leetify; see docs/spikes/0001-feasibility.md).
 
-Runs only on Azulu's machine: set CS_COACH_TEST_DATA_DIR to the data folder holding those demos
+Runs only on the author's machine: set CS_COACH_TEST_DATA_DIR to the data folder holding those demos
 and CS_COACH_TEST_STEAMID to the player's SteamID64.
 """
 
@@ -32,7 +32,7 @@ EXPECTED = {
 }
 
 
-@pytest.mark.skipif(not (DATA and STEAMID), reason="needs Azulu's spike demos")
+@pytest.mark.skipif(not (DATA and STEAMID), reason="needs the author's spike demos")
 def test_user_matches_spike_validation(tmp_path: Path) -> None:
     assert DATA and STEAMID
     report = rebuild(Path(DATA), user_steamid=int(STEAMID), target=tmp_path / "coach.duckdb")

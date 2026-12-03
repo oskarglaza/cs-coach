@@ -6,7 +6,7 @@
 
 ## Context
 
-Azulu plays Premier with a visible rating, which gives one rating axis. Own-demo priors are the default design anyway.
+The author plays Premier with a visible rating, which gives one rating axis. Own-demo priors are the default design anyway.
 
 ## Decision
 

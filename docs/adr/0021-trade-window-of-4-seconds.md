@@ -9,7 +9,7 @@ Traded deaths, trade kills and KAST all depend on a trade window. The handover a
 
 ## Decision
 
-A death is traded if the killer is killed by the victim's team within **4 seconds** (converted to ticks with the demo's tickrate). Confirmed by Azulu on 3 Dec 2026.
+A death is traded if the killer is killed by the victim's team within **4 seconds** (converted to ticks with the demo's tickrate). Confirmed by the author on 3 Dec 2026.
 
 ## Consequences
 

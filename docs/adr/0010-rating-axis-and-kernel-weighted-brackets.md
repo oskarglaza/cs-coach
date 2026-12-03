@@ -23,4 +23,4 @@ Kernel tuning in Phase 3 shows the bandwidth or offset doesn't work on real data
 
 ## Amendment (2026-12-03, spike 0001)
 
-The author was unrated in 7 of 8 sample demos, and every new user is unrated for their first 10 Premier wins. Decision (Azulu): when the user's own rating for a match is 0, centre that match's kernel on the median rating of the rated players in the lobby. The rating is the `rank` field, equal to the pre-match `rank_update.rank_old`; `rank_new` (post-match, including abandon penalties) is never used for references.
+The author was unrated in 7 of 8 sample demos, and every new user is unrated for their first 10 Premier wins. Decision (the author): when the user's own rating for a match is 0, centre that match's kernel on the median rating of the rated players in the lobby. The rating is the `rank` field, equal to the pre-match `rank_update.rank_old`; `rank_new` (post-match, including abandon penalties) is never used for references.

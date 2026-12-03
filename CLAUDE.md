@@ -6,8 +6,8 @@ Local-first, open-source CS2 coach: parses a player's own demos, compares them w
 
 ## People and platforms
 
-- Author: Azulu, a data engineer (strong Python and SQL) and newer CS2 player. Develops on **Fedora Linux**; plays CS2 natively there, in **Premier**.
-- End users (from Phase 5): **gamers, not engineers**, mostly on **Windows**. Until then the only user is Azulu, on Linux. Every user-facing message, error and install step must make sense to someone who has never opened a terminal on purpose.
+- Author: a data engineer (strong Python and SQL) and newer CS2 player. Develops on **Fedora Linux**; plays CS2 natively there, in **Premier**.
+- End users (from Phase 5): **gamers, not engineers**, mostly on **Windows**. Until then the only user is the author, on Linux. Every user-facing message, error and install step must make sense to someone who has never opened a terminal on purpose.
 - British English in docs, user-facing text and comments.
 
 ## Hard rules
@@ -18,7 +18,8 @@ Local-first, open-source CS2 coach: parses a player's own demos, compares them w
 4. **Privacy (D18).** Never commit `.dem`/`.dem.zst`, real-match Parquet or DuckDB files, other players' SteamIDs or names, configs or keys. Fixtures must be tiny and anonymised or synthetic. Real-data exploration goes in git-ignored `scratch/`.
 5. **Never touch the user's demo files** (D8): read only; no moving, renaming or deleting.
 6. **Parser isolation (D5):** only `ingest/extract.py` imports `demoparser2`.
-7. Don't push, create remotes or publish packages without Azulu's go-ahead.
+7. Don't push, create remotes or publish packages without the author's go-ahead.
+8. **Identity separation.** The local system or Claude account username (the one in the home directory path) belongs to a separate identity. Never write it in anything public: commits, branch names, issues, PRs, comments, the GitHub project, docs or code. Refer to the author as "the author"; on GitHub the only identity is the repo owner's account.
 
 ## Layout (target)
 
@@ -46,7 +47,7 @@ uv run cs-coach doctor               # show detected paths/SteamID/problems
 uv run cs-coach                      # ingest new demos → rebuild → debrief
 uv run cs-coach rebuild              # rebuild coach.duckdb from the raw layer
 uv run pytest                        # tests
-# Real-data checks (Azulu's machine only): CS_COACH_TEST_DATA_DIR=<data dir>
+# Real-data checks (the author's machine only): CS_COACH_TEST_DATA_DIR=<data dir>
 # CS_COACH_TEST_STEAMID=<SteamID64> CS_COACH_TEST_DEMO=<one .dem> uv run pytest
 # With bin/csda (CS Demo Manager's analyser, git-ignored) present, this also checks every
 # player against csda (ADR 0024); CS_COACH_CSDA=<path> points elsewhere.
@@ -87,7 +88,7 @@ uv run basedpyright
 - Small, reviewable commits; conventional-commit messages.
 - Tests first for metric logic: build a fixture that reproduces the situation (e.g. a trade within 4 s) and assert the metric.
 - When a change affects a decision, update or add an ADR in the same change.
-- When unsure about a product or design choice, ask Azulu rather than guessing; for routine engineering choices, decide and note it in the PR or commit.
+- When unsure about a product or design choice, ask the author rather than guessing; for routine engineering choices, decide and note it in the PR or commit.
 
 ## Tracking
 

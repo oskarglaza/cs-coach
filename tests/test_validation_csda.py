@@ -1,7 +1,7 @@
 """Every player's per-match numbers agree with CS Demo Manager's analyser (csda), an independent
 parser, on all ingested demos (ADR 0024).
 
-csda is a developer tool, never a runtime dependency. Runs only on Azulu's machine: set
+csda is a developer tool, never a runtime dependency. Runs only on the author's machine: set
 CS_COACH_TEST_DATA_DIR to the data folder, and either put the csda binary at bin/csda or point
 CS_COACH_CSDA at it. CS_COACH_TEST_STEAMID, if set, only labels the user's rows as "you".
 
@@ -38,7 +38,7 @@ STEAMID = os.environ.get("CS_COACH_TEST_STEAMID")
 CSDA = Path(os.environ.get("CS_COACH_CSDA") or Path(__file__).parents[1] / "bin" / "csda")
 
 pytestmark = pytest.mark.skipif(
-    not (DATA and CSDA.is_file()), reason="needs Azulu's demos and the csda binary"
+    not (DATA and CSDA.is_file()), reason="needs the author's demos and the csda binary"
 )
 
 ADR_TOLERANCE = 0.1  # csda's damage total matches ours exactly; this only absorbs rounding

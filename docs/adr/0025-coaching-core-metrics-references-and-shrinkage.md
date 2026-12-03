@@ -5,7 +5,7 @@
 
 ## Context
 
-Phase 3 starts the coach. ADRs 0010, 0011 and 0015 say *what* the reference and shrinkage are; turning them into code needed several smaller choices that change the advice, so they are recorded here. Azulu chose to start with a small set of metrics rather than every Tier A/B candidate.
+Phase 3 starts the coach. ADRs 0010, 0011 and 0015 say *what* the reference and shrinkage are; turning them into code needed several smaller choices that change the advice, so they are recorded here. The author chose to start with a small set of metrics rather than every Tier A/B candidate.
 
 ## Decision
 
@@ -24,7 +24,7 @@ Phase 3 starts the coach. ADRs 0010, 0011 and 0015 say *what* the reference and 
 ## Consequences
 
 - The coach code is pure Python over rows (`coach/reference.py` loads them), so it is tested without a database. Recovery of known priors is tested on seeded synthetic data.
-- First look at real data (Azulu, 8 matches, 72 reference player-matches): the effective sample is 51–53, just over the percentile bar. Lobby ratings run 1,000–5,500, so with a 2,000 bandwidth nearly every lobby player has a weight near 1. Opening duels (23 tries) are still an early estimate, and the other four metrics are not.
+- First look at real data (the author, 8 matches, 72 reference player-matches): the effective sample is 51–53, just over the percentile bar. Lobby ratings run 1,000–5,500, so with a 2,000 bandwidth nearly every lobby player has a weight near 1. Opening duels (23 tries) are still an early estimate, and the other four metrics are not.
 - Lobby grenade damage is low at this level (about 1.5 HP per round), which is worth remembering when setting impact weights.
 
 ## Revisit if

@@ -29,7 +29,7 @@ Both open decisions are settled (see the end): an unrated user's reference is ce
 - **Abandon penalty.** One disconnecting player shows `rank_change = −1000`. Use `rank` (pre-match) for references, never `rank_new`.
 - **Ratings seen:** 1,000 to 5,542 (all grey band). Typical change ±100–150; placement 1,504–1,569.
 - **You were unrated in 7 of the 8 demos** (1 to 9 Premier wins); you were placed at 1,557 after your 10th win (29 Nov, Nuke) and started the 3 Dec match at 1,457. See decision 1 below.
-- **Confirmed in game.** Azulu checked the 3 Dec Nuke match: **1,457 → 1,353**, as the demo says.
+- **Confirmed in game.** The author checked the 3 Dec Nuke match: **1,457 → 1,353**, as the demo says.
 
 ### Match timestamp
 
@@ -88,7 +88,7 @@ The draft SQL (`spikes/g3_g4_metrics.py`) computes every metric below for all 80
 | Bots | None | Keep a filter (`steamid` null or 0). |
 | World / self kills (bomb, fall, `world`) | 39 of 1,230 | Excluded from kills, trades and openings, but **counted as deaths** (as the scoreboard and Leetify do). Rates that are about enemies (traded deaths, deaths at advantage) use deaths to enemies only. |
 | Team kills | 4 | Excluded from trades and openings. |
-| Assist on a teammate's death | 1 for Azulu | The game credits an assist when you damaged a teammate who then died to the enemy. Not counted, matching Leetify. |
+| Assist on a teammate's death | 1 for the author | The game credits an assist when you damaged a teammate who then died to the enemy. Not counted, matching Leetify. |
 | Kills after round end | 42 | Counted to the round they happen in, by tick window. Not a death for KAST "survived". |
 | Surrender | 1 (`ct_surrender`) | Short match; fine. |
 | Weapon names | Three schemes: `ak47` (kills, damage), `weapon_ak47` (`weapon_fire`), `"AK-47"` / `"Smoke Grenade"` (inventory) | Normalise to one id in `stg_*`. |
@@ -96,9 +96,9 @@ The draft SQL (`spikes/g3_g4_metrics.py`) computes every metric below for all 80
 
 ### External validation against Leetify — pass
 
-Azulu compared his own numbers with Leetify. Leetify's history no longer has the 19 Nov match, so 7 matches were checked. The first comparison found three kinds of difference:
+The author compared his own numbers with Leetify. Leetify's history no longer has the 19 Nov match, so 7 matches were checked. The first comparison found three kinds of difference:
 
-- **Deaths +1** (29 Nov Nuke, 29 Nov Cache): Azulu died to the bomb explosion. The spike had excluded world deaths from the death count; they now count.
+- **Deaths +1** (29 Nov Nuke, 29 Nov Cache): the author died to the bomb explosion. The spike had excluded world deaths from the death count; they now count.
 - **Assists +1** (3 Dec): the extra assist was damage on a teammate who was then killed. It's now excluded.
 - **KAST on Dust II, 56% vs 44%** (2 rounds of 16): both rounds were "traded" deaths where the killer died 4.4 s and 4.6 s later. Testing windows from 2 to 5 s, **only 4 s reproduces Leetify on all 7 matches**. At 3–3.5 s the 3 Dec match drops to 70% (one trade lands between 3.5 and 4 s); at 5 s Dust II stays at 56%. So Leetify's window is somewhere from 4.0 s up to 4.4 s, and we use 4 s.
 
@@ -154,4 +154,4 @@ Dropped from the CLAUDE.md draft: `purchases` (no event), `round_officially_ende
 
 1. **Reference centre while the user is unrated: the lobby's median rating.** You had no visible rating in 7 of 8 demos, and every new user is unrated for their first 10 Premier wins. For a match where the user's own rating is 0, centre the kernel on the median rating of the rated players in that lobby (matchmaking already put the user there). Unrated players should become rarer as you play more. This amends D10.
 2. **Archive default (D8): keep archiving on.** About 140 MB per match is acceptable. Later, and low priority: show the user how much disk the archive uses, either always or only when free space is low or the archive is large.
-3. **Trade window: 4 s** (confirmed by Azulu) for traded deaths, trade kills and KAST, because it reproduces Leetify. Users will compare our numbers with Leetify's, so they should agree.
+3. **Trade window: 4 s** (confirmed by the author) for traded deaths, trade kills and KAST, because it reproduces Leetify. Users will compare our numbers with Leetify's, so they should agree.

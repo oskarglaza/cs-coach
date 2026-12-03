@@ -6,7 +6,7 @@ This repo is empty apart from these docs. Read this file, then `docs/product-vis
 
 ## Context in one paragraph
 
-CS2 Coach is a local-first, open-source tool that parses a player's own CS2 demos, compares them against the other nine players in their lobbies (same Premier rating range), and pushes one prioritised, actionable weekly focus with drills and specific rounds to rewatch. The author, Azulu, is a data engineer (strong Python and SQL, new to dbt) and a newer CS2 player. He plays **natively on Fedora** in **Premier with a visible rating**. The first user is him; next are gamer friends, mostly on **Windows** and **not engineers**; a public release may follow. The code is public on his real-name GitHub from day one, so it doubles as a portfolio piece, but **fit for the end user beats CV value** whenever the two conflict.
+CS2 Coach is a local-first, open-source tool that parses a player's own CS2 demos, compares them against the other nine players in their lobbies (same Premier rating range), and pushes one prioritised, actionable weekly focus with drills and specific rounds to rewatch. The author is a data engineer (strong Python and SQL, new to dbt) and a newer CS2 player. He plays **natively on Fedora** in **Premier with a visible rating**. The first user is him; next are gamer friends, mostly on **Windows** and **not engineers**; a public release may follow. The code is public on his real-name GitHub from day one, so it doubles as a portfolio piece, but **fit for the end user beats CV value** whenever the two conflict.
 
 ## Decision log
 
@@ -37,22 +37,22 @@ Tier A: straightforward from events. Tier B: needs player properties at a tick. 
 
 ## Phase 0 — spike gates
 
-Do these on 5–10 of Azulu's own Premier demos, as scripts in `spikes/`, with results written to `docs/spikes/0001-feasibility.md`. Each gate needs an explicit pass/fail.
+Do these on 5–10 of the author's own Premier demos, as scripts in `spikes/`, with results written to `docs/spikes/0001-feasibility.md`. Each gate needs an explicit pass/fail.
 
-- **G1 — Rating in the demo.** For Premier demos, does `rank` hold each player's CS Rating for all 10 players? What value does `comp_rank_type` take for Premier vs other modes? What do unrated or hidden players show? Does it reflect the pre-match rating? Compare against the in-game scoreboard. *If it fails:* stop and report; the fallback is the user's own rating from config plus Leetify enrichment moving into the MVP, and that needs a decision from Azulu.
-- **G2 — Sizes and speed.** Demo size on disk, parse time and peak memory per demo on Azulu's machine, Parquet size per demo, `.dem.zst` compression ratio. Feeds D8.
+- **G1 — Rating in the demo.** For Premier demos, does `rank` hold each player's CS Rating for all 10 players? What value does `comp_rank_type` take for Premier vs other modes? What do unrated or hidden players show? Does it reflect the pre-match rating? Compare against the in-game scoreboard. *If it fails:* stop and report; the fallback is the user's own rating from config plus Leetify enrichment moving into the MVP, and that needs a decision from the author.
+- **G2 — Sizes and speed.** Demo size on disk, parse time and peak memory per demo on the author's machine, Parquet size per demo, `.dem.zst` compression ratio. Feeds D8.
 - **G3 — Metric feasibility.** For each Tier A/B metric: computable? Edge cases (warm-up, overtime, disconnects, team switch at half-time, bots)? ADR and KAST within a small tolerance of CS Demo Manager and/or Leetify for the same matches?
-- **G4 — One real question.** "When do I die untraded?", answered for Azulu across the sample, as a first taste of the coach.
+- **G4 — One real question.** "When do I die untraded?", answered for the author across the sample, as a first taste of the coach.
 
 Also record the raw schema the spike ended up needing; it becomes the Phase 1 data contract.
 
 ## First Claude Code session: suggested order
 
-1. Read the three docs. Ask Azulu for anything missing (e.g. the GitHub repo name, if he wants something other than `cs-coach`).
-2. Scaffold: `git init`; `uv init --package` with `src/` layout; `pyproject.toml` with dependency groups; MIT `LICENSE` (Azulu's name); `.gitignore` covering D18 (`*.dem`, `*.dem.zst`, `*.parquet`, `*.duckdb`, `scratch/`, `.env`, `config.toml` outside `docs/`); pre-commit (ruff, basedpyright, end-of-file and whitespace fixers, a check blocking files over 1 MB); GitHub Actions CI (lint, type-check, test; Ubuntu + Windows × 3.12/3.13); a minimal README (what it is, status: pre-alpha).
+1. Read the three docs. Ask the author for anything missing (e.g. the GitHub repo name, if he wants something other than `cs-coach`).
+2. Scaffold: `git init`; `uv init --package` with `src/` layout; `pyproject.toml` with dependency groups; MIT `LICENSE` (the author's name); `.gitignore` covering D18 (`*.dem`, `*.dem.zst`, `*.parquet`, `*.duckdb`, `scratch/`, `.env`, `config.toml` outside `docs/`); pre-commit (ruff, basedpyright, end-of-file and whitespace fixers, a check blocking files over 1 MB); GitHub Actions CI (lint, type-check, test; Ubuntu + Windows × 3.12/3.13); a minimal README (what it is, status: pre-alpha).
 3. Split D1–D20 into ADRs in `docs/adr/` (short format: context, decision, consequences, revisit-if), plus `0000-record-architecture-decisions.md`. Then replace the decision log here with a pointer to the ADRs.
-4. Start Phase 0. Azulu downloads 5–10 recent Premier demos in CS2 (Watch → Your Matches → Download) and confirms where they landed.
-5. Don't push to GitHub or create the remote without Azulu's go-ahead.
+4. Start Phase 0. The author downloads 5–10 recent Premier demos in CS2 (Watch → Your Matches → Download) and confirms where they landed.
+5. Don't push to GitHub or create the remote without the author's go-ahead.
 
 ## Still open (not blocking Phase 0–3)
 

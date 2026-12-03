@@ -28,7 +28,7 @@ Options considered:
 ## Consequences
 
 - First run (8 demos, 80 player-matches, `csda` 1.16.0): kills, damage, ADR, assists, KAST and trades agree everywhere. The only difference was disconnects (below); after that fix, everything agrees.
-- **Leaving the server isn't a death** (decided by Azulu on 3 Dec 2026). CS2 logs a player leaving as a `world` self-kill on the tick of the disconnect event. We counted it as a death, and mid-round as not surviving; `csda` drops it. That was 17 deaths across the 8 demos, including the user's 14th death on Dust II in spike 0001 (now 13), and 2 KAST rounds. `stg_kills` now drops a `world` self-kill that has a disconnect for the same player on the same tick. Other world and self deaths (bomb, fall, own molotov) still count, as spike 0001 decided.
+- **Leaving the server isn't a death** (decided by the author on 3 Dec 2026). CS2 logs a player leaving as a `world` self-kill on the tick of the disconnect event. We counted it as a death, and mid-round as not surviving; `csda` drops it. That was 17 deaths across the 8 demos, including the user's 14th death on Dust II in spike 0001 (now 13), and 2 KAST rounds. `stg_kills` now drops a `world` self-kill that has a disconnect for the same player on the same tick. Other world and self deaths (bomb, fall, own molotov) still count, as spike 0001 decided.
 - The check costs about 20 s for 8 demos (4 `csda` processes at a time).
 
 ## Revisit if

@@ -10,7 +10,7 @@ Gamers must be able to install with one command, without compilers, Node, Docker
 
 ## Decision
 
-The runtime is Python + demoparser2 + DuckDB plus a few small libraries (Typer, Rich, Pydantic, Jinja2, platformdirs, zstandard). Dev tooling (pytest, ruff, basedpyright, pre-commit, awpy) stays in dev dependency groups. Every runtime dependency must ship prebuilt wheels for Windows and Linux on our Python versions. Adding a runtime dependency needs Azulu's go-ahead.
+The runtime is Python + demoparser2 + DuckDB plus a few small libraries (Typer, Rich, Pydantic, Jinja2, platformdirs, zstandard). Dev tooling (pytest, ruff, basedpyright, pre-commit, awpy) stays in dev dependency groups. Every runtime dependency must ship prebuilt wheels for Windows and Linux on our Python versions. Adding a runtime dependency needs the author's go-ahead.
 
 ## Consequences
 

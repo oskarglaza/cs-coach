@@ -10,7 +10,7 @@ The project is open source from day one. demoparser2, awpy, DuckDB and Polars ar
 
 ## Decision
 
-MIT. Chosen by Azulu on 2 Dec 2026. He can relicense while he is the sole author.
+MIT. Chosen by the author on 2 Dec 2026. He can relicense while he is the sole author.
 
 ## Consequences
 

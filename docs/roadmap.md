@@ -8,7 +8,7 @@ The phases come from `product-vision.md` §13. This file holds each task's text 
 
 Issue: [#1]
 
-Parse 5–10 of Azulu's Premier demos and pass the gates in `handover.md`: rating in the demo, sizes and speed, metric feasibility, and "when do I die untraded?".
+Parse 5–10 of the author's Premier demos and pass the gates in `handover.md`: rating in the demo, sizes and speed, metric feasibility, and "when do I die untraded?".
 
 **Acceptance check:** `docs/spikes/0001-feasibility.md` gives each gate an explicit pass or fail and drafts the raw schema.
 
@@ -44,7 +44,7 @@ Issue: [#5]
 
 TOML settings via platformdirs; detect the Steam root, libraries, replays folder and SteamID64, Flatpak included; `archive_dir` (ADRs 0017, 0008).
 
-**Acceptance check:** `cs-coach doctor` shows the detected paths and SteamID on Azulu's machine.
+**Acceptance check:** `cs-coach doctor` shows the detected paths and SteamID on the author's machine.
 
 ### 1.5 Ingest demos into the raw layer
 
@@ -86,7 +86,7 @@ Issue: [#10]
 
 Check every player's basic stats against CS Demo Manager's analyser (ADR 0024).
 
-**Acceptance check:** the real-data tests pass against csda on Azulu's demos.
+**Acceptance check:** the real-data tests pass against csda on the author's demos.
 
 ## Phase 3 — first debrief
 
@@ -104,15 +104,15 @@ Issue: [#12]
 
 Priority = gap × impact, sessions and sticky focus by replay, evidence rounds, the `Debrief` object and the Rich renderer; plain `cs-coach` and `cs-coach debrief` (ADR 0026).
 
-**Acceptance check:** `uv run pytest` covers focus replay (start, solved, overtaken) and the debrief shape; `cs-coach` prints a debrief from Azulu's demos.
+**Acceptance check:** `uv run pytest` covers focus replay (start, solved, overtaken) and the debrief shape; `cs-coach` prints a debrief from the author's demos.
 
 ### 3.3 Review drills and impact weights
 
 Issue: [#13]
 
-`content/drills.toml` and `content/impact.toml` are drafts by Claude. Azulu reviews them: wording a gamer understands, drills that are practical, weights with a believable rationale.
+`content/drills.toml` and `content/impact.toml` are drafts by Claude. The author reviews them: wording a gamer understands, drills that are practical, weights with a believable rationale.
 
-**Acceptance check:** Azulu signs off both files; changes go in one commit.
+**Acceptance check:** the author signs off both files; changes go in one commit.
 
 ### 3.4 Two weeks of real play
 

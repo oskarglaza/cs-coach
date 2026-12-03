@@ -25,7 +25,7 @@ CS2 ships a macOS client again, or the user base turns out to be mostly Linux.
 
 ## Amendment (2026-12-03, end of Phase 1)
 
-Windows support is out of the MVP (Phases 1–4). The only user until the tool is shared is Azulu, on Fedora, so Linux is the only supported platform for now. Windows comes back as part of Phase 5 (Sharing), together with the install path for friends.
+Windows support is out of the MVP (Phases 1–4). The only user until the tool is shared is the author, on Fedora, so Linux is the only supported platform for now. Windows comes back as part of Phase 5 (Sharing), together with the install path for friends.
 
 - CI runs on `ubuntu-latest` only. Re-add `windows-latest` to the test matrix at the start of Phase 5 and fix what it finds.
 - The cheap habits stay, so Phase 5 isn't a rewrite: `pathlib`, `platformdirs`, explicit `encoding="utf-8"`, no shelling out, closing DuckDB connections promptly. ADR 0002's wheel rule (Windows and Linux) also stays.

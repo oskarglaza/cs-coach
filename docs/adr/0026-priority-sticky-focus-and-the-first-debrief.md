@@ -37,12 +37,12 @@ ADR 0025 gives a shrunk estimate and a standing per metric. Phase 3 then needs t
   - Revisit when wording needs to be edited without touching code.
 - **CLI.** Plain `cs-coach` reads new demos, rebuilds and shows the debrief. `cs-coach debrief` shows it from the data already read, and rebuilds first when the stats were built for a different SteamID.
   - Instead of a first-run confirmation prompt (ADR 0017), the debrief ends with a one-line note naming the auto-detected Steam account and how to change it. No prompt, nothing to answer.
-- **Drafts.** Drills (`content/drills.toml`) and impact weights are first drafts by Claude, to be reviewed by Azulu.
+- **Drafts.** Drills (`content/drills.toml`) and impact weights are first drafts by Claude, to be reviewed by the author.
 
 ## Consequences
 
 - The focus history is derived data: `rebuild` can't lose it, and the same demos give the same advice.
-- First real debrief (Azulu, 8 matches):
+- First real debrief (the author, 8 matches):
   - The focus is trading, chosen after the 29 Nov session and kept because it is less than 7 days old.
   - Grenade damage now has a higher priority (about 0.10 against 0.05) but hasn't overtaken it under the 7-day rule.
   - This is the stickiness working as designed, and the first thing to judge in real play.

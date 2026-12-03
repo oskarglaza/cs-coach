@@ -10,7 +10,7 @@ Stats sites are great at showing *what* happened. CS2 Coach tries to tell you *w
 
 ## How it will work
 
-- Runs on your PC (Windows or Linux). No account, no upload: your demos and stats stay on your machine.
+- Runs on your PC: Linux for now, Windows before it's shared. No account, no upload: your demos and stats stay on your machine.
 - Finds CS2's replays folder and your Steam account automatically.
 - Reads the demos you download in CS2 (Watch → Your Matches → Download) and never moves or deletes them.
 - Same demos in, same advice out: everything is computed, no AI-generated text.

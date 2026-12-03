@@ -7,13 +7,13 @@ Local-first, open-source CS2 coach: parses a player's own demos, compares them w
 ## People and platforms
 
 - Author: Azulu, a data engineer (strong Python and SQL) and newer CS2 player. Develops on **Fedora Linux**; plays CS2 natively there, in **Premier**.
-- End users: **gamers, not engineers**, mostly on **Windows**. Every user-facing message, error and install step must make sense to someone who has never opened a terminal on purpose.
+- End users (from Phase 5): **gamers, not engineers**, mostly on **Windows**. Until then the only user is Azulu, on Linux. Every user-facing message, error and install step must make sense to someone who has never opened a terminal on purpose.
 - British English in docs, user-facing text and comments.
 
 ## Hard rules
 
 1. **Runtime stays small (D2).** Runtime dependencies must ship prebuilt wheels for Windows and Linux. No dbt, Dagster, Node, Docker or services. Ask before adding any runtime dependency.
-2. **Cross-platform (D1).** `pathlib`, `platformdirs`, explicit `encoding="utf-8"`, no shelling out, close DuckDB connections promptly. CI runs on Ubuntu and Windows.
+2. **Cross-platform (D1).** `pathlib`, `platformdirs`, explicit `encoding="utf-8"`, no shelling out, close DuckDB connections promptly. CI runs on Ubuntu only: Windows is out of the MVP and returns in Phase 5 (ADR 0001 amendment), so keep these habits but don't spend effort on Windows-specific work before then.
 3. **Deterministic (D14).** No randomness without a fixed seed, no LLM calls, no wall-clock dependence in metrics or focus selection. Same demos + code version + content version → same output.
 4. **Privacy (D18).** Never commit `.dem`/`.dem.zst`, real-match Parquet or DuckDB files, other players' SteamIDs or names, configs or keys. Fixtures must be tiny and anonymised or synthetic. Real-data exploration goes in git-ignored `scratch/`.
 5. **Never touch the user's demo files** (D8): read only; no moving, renaming or deleting.

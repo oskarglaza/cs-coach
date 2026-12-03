@@ -128,7 +128,7 @@ The MVP is built around the author's own bracket, but metric definitions, bracke
 ## 12. Delivery and distribution (decided)
 
 - **Local-first, open-source tool, MIT licence.** Each user runs it on their own machine against their own demos. No hosting, no server costs, and no storing other people's Steam authentication codes or data.
-- **Windows is the primary target for users; Linux is supported** (it's the author's platform). CS2 has no macOS client, so macOS is not a target. CI runs on Ubuntu and Windows from the first commit.
+- **Windows is the primary target for users; Linux is supported** (it's the author's platform). CS2 has no macOS client, so macOS is not a target. Windows is deferred until Phase 5 (Sharing); until then CI runs on Ubuntu only (ADR 0001 amendment).
 - **What users install is deliberately small:** Python + demoparser2 + DuckDB and a few pure-Python libraries. No dbt, no Dagster, no Node, no Docker, no background services. Every dependency must ship prebuilt wheels for Windows and Linux.
 - **Zero-config by default:** auto-detect the Steam library, CS2's replays folder and the logged-in SteamID64; everything overridable in a TOML config. Optional API keys from config or environment, never hard-coded.
 - **Hosted service is out of scope.** It would need Steam login, secure storage of third-party codes, storage costs, a review of Valve's terms and GDPR compliance. Revisit only if there's strong demand.
@@ -156,7 +156,7 @@ Full rationale: `docs/handover.md`, decisions D1–D20.
 - Plain SQL models (staging → intermediate → facts → player-match metrics) run by DuckDB through a small, tested Python runner with an explicit dependency order. Data tests are SQL assertions, run by pytest and as runtime sanity checks. No dbt.
 - Coaching logic (reference distributions, shrinkage, priority, focus) in Python.
 - Check basic metrics (ADR, KAST, K/D) against CS Demo Manager and Leetify for the same matches.
-- pytest on small anonymised fixtures rather than full demos; ruff, basedpyright, CI on Ubuntu + Windows.
+- pytest on small anonymised fixtures rather than full demos; ruff, basedpyright, CI on Ubuntu (Windows from Phase 5).
 
 **Orchestration and presentation**
 - No Dagster. The default command ingests new demos and prints the debrief; an optional watch mode comes later.
@@ -174,7 +174,7 @@ Full rationale: `docs/handover.md`, decisions D1–D20.
 2. **Modelling:** SQL models and data tests; check against CS Demo Manager and Leetify.
 3. **First debrief:** metrics registry, references, shrinkage, heuristic impact, sticky focus, terminal debrief; then two weeks of real play before building more.
 4. **Convenience:** one-command flow, watch mode, investigate automatic demo download.
-5. **Sharing:** Windows install path, static HTML report, gamer-facing README.
+5. **Sharing:** Windows support and CI, Windows install path, static HTML report, gamer-facing README.
 6. **Stretch (ML):** round win-probability model as the impact definition.
 
 ## 14. Open questions

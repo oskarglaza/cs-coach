@@ -104,7 +104,7 @@ Azulu compared his own numbers with Leetify. Leetify's history no longer has the
 
 After the fixes (spike numbers; Leetify's in brackets where they differ):
 
-| Match (UTC) | Map | Rounds | K | D | A | ADR | KAST |
+| Match (CET, UTC+1) | Map | Rounds | K | D | A | ADR | KAST |
 |---|---|---|---|---|---|---|---|
 | 19 Nov 02:31 | Nuke | 21 | 19 | 15 | 3 | 86.9 (not in Leetify) | 76.2% |
 | 29 Nov 02:05 | Anubis | 22 | 10 | 16 | 1 | 62.3 (62) | 59.1% (59%) |

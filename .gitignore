@@ -1,0 +1,31 @@
+# --- Privacy (D18): never commit real match data ---
+*.dem
+*.dem.info
+*.dem.zst
+*.zst
+*.parquet
+*.duckdb
+*.duckdb.wal
+scratch/
+.env
+.env.*
+config.toml
+!docs/**/config.toml
+
+# --- Python / tooling ---
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+*.ipynb
+
+# Re-include files that a global gitignore may exclude: the lockfile keeps installs reproducible (D14)
+!uv.lock
+!.python-version

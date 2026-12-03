@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Protocol
 
 from cs_coach import __version__
+from cs_coach.config import ARCHIVE_DIR
 from cs_coach.ingest import raw
 from cs_coach.ingest.dem_info import info_path
 from cs_coach.ingest.files import DemoFile, archive_demo, discover_demos, sha256_file
@@ -73,6 +74,7 @@ def ingest(
     data_dir: Path,
     *,
     archive: bool = True,
+    archive_dir: Path | None = None,
     extractor: Extractor = default_extractor,
     parser: tuple[str, str] | None = None,
     progress: Progress | None = None,
@@ -80,7 +82,10 @@ def ingest(
 ) -> IngestReport:
     parser_name, parser_ver = parser or default_parser_version()
     manifest = Manifest.load(data_dir)
-    run = _Run(data_dir, manifest, archive, extractor, parser_name, parser_ver)
+    archive_to = archive_dir if archive_dir is not None else data_dir / ARCHIVE_DIR
+    run = _Run(
+        data_dir, archive_to if archive else None, manifest, extractor, parser_name, parser_ver
+    )
     demos = discover_demos(folders)
     report = IngestReport(found=len(demos))
     todo = [d for d in demos if not _unchanged(manifest.get(str(d.path)), d, parser_ver)]
@@ -113,8 +118,8 @@ def _unchanged(row: ManifestRow | None, demo: DemoFile, parser_ver: str) -> bool
 @dataclass(frozen=True)
 class _Run:
     data_dir: Path
+    archive_dir: Path | None  # None = backups turned off
     manifest: Manifest
-    archive: bool
     extractor: Extractor
     parser_name: str
     parser_ver: str
@@ -175,18 +180,18 @@ def _ingest_one(  # noqa: PLR0911 (one early return per way a demo can end)
     except Exception as e:  # a bug in extraction; keep going with the other demos
         return done(Status.FAILED, f"couldn't save the parsed data ({_reason(e)})")
 
-    if run.archive:
-        row.is_archived, note = _archive(demo.path, run.data_dir, row.match_id)
+    if run.archive_dir is not None:
+        row.is_archived, note = _archive(demo.path, run.archive_dir, row.match_id)
         if note:
             return done(Status.INGESTED, note)
     return done(Status.INGESTED)
 
 
-def _archive(demo: Path, data_dir: Path, match_id: str) -> tuple[bool, str | None]:
+def _archive(demo: Path, archive_dir: Path, match_id: str) -> tuple[bool, str | None]:
     try:
-        archive_demo(demo, raw.archive_path(data_dir, match_id))
+        archive_demo(demo, raw.archive_path(archive_dir, match_id))
         info = info_path(demo)
-        target = raw.archive_info_path(data_dir, match_id)
+        target = raw.archive_info_path(archive_dir, match_id)
         if info.exists() and not target.exists():
             shutil.copyfile(info, target)
     except OSError as e:

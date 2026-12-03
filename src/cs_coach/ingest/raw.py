@@ -1,5 +1,7 @@
 """The raw layer on disk (D6): `<data_dir>/raw/<table>/match_id=<sha256>.parquet`.
 
+Demo backups go to `<archive_dir>/<match_id>.dem.zst` (default `<data_dir>/demos`).
+
 One file per demo per table, written once. Files are written under a temporary name and
 renamed into place, so a crash never leaves a half-written file that looks complete.
 """
@@ -13,7 +15,6 @@ from typing import Any
 import duckdb
 
 RAW_DIR = "raw"
-ARCHIVE_DIR = "demos"
 
 # Bump when the raw tables change shape. Demos ingested under an older version are re-ingested
 # (from the archive in a later phase) so every file in the raw layer has the same shape.
@@ -44,12 +45,12 @@ def table_path(data_dir: Path, table: str, match_id: str) -> Path:
     return raw_dir(data_dir) / table / f"match_id={match_id}.parquet"
 
 
-def archive_path(data_dir: Path, match_id: str) -> Path:
-    return data_dir / ARCHIVE_DIR / f"{match_id}.dem.zst"
+def archive_path(archive_dir: Path, match_id: str) -> Path:
+    return archive_dir / f"{match_id}.dem.zst"
 
 
-def archive_info_path(data_dir: Path, match_id: str) -> Path:
-    return data_dir / ARCHIVE_DIR / f"{match_id}.dem.info"
+def archive_info_path(archive_dir: Path, match_id: str) -> Path:
+    return archive_dir / f"{match_id}.dem.info"
 
 
 def write_table(con: duckdb.DuckDBPyConnection, frame: Any, target: Path, match_id: str) -> int:

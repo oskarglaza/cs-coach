@@ -12,6 +12,14 @@ def test_missing_file_gives_defaults(tmp_path: Path) -> None:
     assert c.resolved_data_dir() == cfg.default_data_dir()
 
 
+def test_archive_dir_defaults_inside_data_dir(tmp_path: Path) -> None:
+    c = cfg.Config(data_dir=tmp_path / "data")
+    assert c.resolved_archive_dir() == tmp_path / "data" / cfg.ARCHIVE_DIR
+    c = cfg.set_value(c, "archive_dir", str(tmp_path / "hdd"))
+    assert c.resolved_archive_dir() == tmp_path / "hdd"
+    assert cfg.set_value(c, "archive_dir", "").archive_dir is None
+
+
 def test_round_trip_only_writes_changes(tmp_path: Path) -> None:
     path = tmp_path / "sub" / "config.toml"
     c = cfg.Config(

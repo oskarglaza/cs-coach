@@ -51,7 +51,7 @@ uv run basedpyright
 
 ## Data contract
 
-**Storage (D6, ADR 0022).** Raw: `<data_dir>/raw/<table>/match_id=<sha256>.parquet`, one file per demo per table, written once. Manifest: `<data_dir>/raw/manifest/manifest.parquet` (one file, rewritten atomically after each demo). Derived: `<data_dir>/coach.duckdb`, disposable, rebuilt from the raw layer by `cs-coach rebuild`. Archive: `<data_dir>/demos/<match_id>.dem.zst` plus `<match_id>.dem.info`.
+**Storage (D6, ADR 0022).** Raw: `<data_dir>/raw/<table>/match_id=<sha256>.parquet`, one file per demo per table, written once. Manifest: `<data_dir>/raw/manifest/manifest.parquet` (one file, rewritten atomically after each demo). Derived: `<data_dir>/coach.duckdb`, disposable, rebuilt from the raw layer by `cs-coach rebuild`. Archive: `<archive_dir>/<match_id>.dem.zst` plus `<match_id>.dem.info`; `archive_dir` defaults to `<data_dir>/demos` and can be set separately (ADR 0008 amendment).
 
 **Keys (D7).** `match_id` = hex SHA-256 of the `.dem`; `steamid` = SteamID64 as `BIGINT`; rounds keyed by `(match_id, round_num)`, 1-based, excluding warm-up and knife rounds; time as `tick` (INT), seconds derived.
 

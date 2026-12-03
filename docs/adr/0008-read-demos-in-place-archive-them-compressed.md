@@ -24,3 +24,7 @@ Disk use becomes a common complaint; review the friends' default in Phase 5.
 ## Amendment (2026-12-03, spike 0001)
 
 zstd saves only ~31% on demos (ratio 0.69 at level 3, 0.65 at level 10), so an archived match costs ~140 MB, about 14 GB per 100 matches. Azulu decided to keep archiving on by default. Low-priority follow-up: show archive disk usage to the user, either always or when free space is low or the archive is large.
+
+## Amendment (2026-12-03, archive location)
+
+The archive can live outside the data folder: a new `archive_dir` setting (default `<data_dir>/demos`). Azulu keeps demos and their backups on a large HDD and the data folder (Parquet, DuckDB) on the SSD, and the archive is the only part that grows by ~140 MB per match. Changing the setting doesn't move existing backups; `is_archived` in the manifest doesn't record where a backup went.

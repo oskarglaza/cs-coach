@@ -25,7 +25,7 @@ from cs_coach.config import (
 from cs_coach.ingest.files import DemoFile, discover_demos
 from cs_coach.ingest.manifest import Manifest, Status
 from cs_coach.ingest.pipeline import IngestReport, ingest
-from cs_coach.ingest.raw import ARCHIVE_DIR, RAW_DIR
+from cs_coach.ingest.raw import RAW_DIR
 
 app = typer.Typer(
     name="cs-coach",
@@ -138,7 +138,11 @@ def ingest_command() -> None:
             bar.update(task, total=n, completed=i - 1, description=demo.path.name)
 
         report = ingest(
-            [s.path for s in sources], data_dir, archive=config.archive_demos, progress=on_demo
+            [s.path for s in sources],
+            data_dir,
+            archive=config.archive_demos,
+            archive_dir=config.resolved_archive_dir(),
+            progress=on_demo,
         )
     _print_report(report)
 
@@ -202,11 +206,14 @@ def doctor_command() -> None:
         f"{counts['ingested']} read, {counts['skipped']} skipped, "
         f"{counts['failed']} couldn't be read",
     )
+    archive_dir = config.resolved_archive_dir()
+    if config.archive_demos:
+        t.add_row("Demo backups", str(archive_dir))
     archive_note = "" if config.archive_demos else " (backups are turned off)"
     t.add_row(
         "Disk used",
         f"{_human(_size(data_dir / RAW_DIR))} data, "
-        f"{_human(_size(data_dir / ARCHIVE_DIR))} demo backups{archive_note}",
+        f"{_human(_size(archive_dir))} demo backups{archive_note}",
     )
     console.print(t)
 

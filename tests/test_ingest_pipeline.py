@@ -5,6 +5,7 @@ from pathlib import Path
 
 import duckdb
 
+from cs_coach.config import ARCHIVE_DIR
 from cs_coach.ingest import raw
 from cs_coach.ingest.dem_info import info_path
 from cs_coach.ingest.extract import ExtractError
@@ -38,7 +39,7 @@ def test_ingests_writes_raw_tables_and_manifest(demo_dir: Path, tmp_path: Path) 
         assert mid is not None
         for table in raw.RAW_TABLES:
             assert raw.table_path(data, table, mid).exists()
-        assert raw.archive_path(data, mid).exists()
+        assert raw.archive_path(data / ARCHIVE_DIR, mid).exists()
 
     con = duckdb.connect()
     try:
@@ -65,7 +66,7 @@ def test_ingests_writes_raw_tables_and_manifest(demo_dir: Path, tmp_path: Path) 
     assert row.parser == "fakeparser"
     assert row.schema_version == raw.SCHEMA_VERSION
     assert row.is_archived is True
-    assert raw.archive_info_path(data, row.match_id or "").exists()
+    assert raw.archive_info_path(data / ARCHIVE_DIR, row.match_id or "").exists()
     assert not list(data.rglob("*.partial"))
 
 
@@ -165,6 +166,18 @@ def test_archive_can_be_turned_off(demo_dir: Path, tmp_path: Path) -> None:
     run(demo_dir, data, extractor=premier, archive=False)
     assert not (data / "demos").exists()
     assert all(not r.is_archived for r in Manifest.load(data).rows())
+
+
+def test_archive_can_go_to_another_folder(demo_dir: Path, tmp_path: Path) -> None:
+    data, backups = tmp_path / "data", tmp_path / "hdd" / "backups"
+    info_path(demo_dir / "match0.dem").write_bytes(b"\x10\x01")
+    ingest([demo_dir], data, parser=PARSER, extractor=premier, archive_dir=backups)
+    assert not (data / ARCHIVE_DIR).exists()
+    rows = [r for r in Manifest.load(data).rows() if r.status == "ingested"]
+    assert rows and all(r.is_archived for r in rows)
+    for r in rows:
+        assert raw.archive_path(backups, r.match_id or "").exists()
+    assert len(list(backups.glob("*.dem.info"))) == 1
 
 
 def test_missing_table_fails_the_demo(demo_dir: Path, tmp_path: Path) -> None:

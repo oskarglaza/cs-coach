@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 
 APP_NAME = "cs-coach"
 CONFIG_ENV_VAR = "CS_COACH_CONFIG"
+ARCHIVE_DIR = "demos"  # default backup folder inside the data folder
 
 
 class ConfigError(Exception):
@@ -47,6 +48,13 @@ class Config(BaseModel):
         default=None,
         description="Where CS2 Coach keeps its data. Leave empty for the default.",
     )
+    archive_dir: Path | None = Field(
+        default=None,
+        description=(
+            "Where to keep the demo backups (they get big: about 140 MB a match). Leave empty "
+            "to keep them in the data folder. Changing it doesn't move backups already made."
+        ),
+    )
 
     @field_validator("steamid")
     @classmethod
@@ -58,6 +66,11 @@ class Config(BaseModel):
 
     def resolved_data_dir(self) -> Path:
         return self.data_dir if self.data_dir is not None else default_data_dir()
+
+    def resolved_archive_dir(self) -> Path:
+        if self.archive_dir is not None:
+            return self.archive_dir
+        return self.resolved_data_dir() / ARCHIVE_DIR
 
 
 def default_config_path() -> Path:

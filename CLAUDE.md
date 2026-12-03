@@ -48,6 +48,8 @@ uv run cs-coach rebuild              # rebuild coach.duckdb from the raw layer
 uv run pytest                        # tests
 # Real-data checks (Azulu's machine only): CS_COACH_TEST_DATA_DIR=<data dir>
 # CS_COACH_TEST_STEAMID=<SteamID64> CS_COACH_TEST_DEMO=<one .dem> uv run pytest
+# With bin/csda (CS Demo Manager's analyser, git-ignored) present, this also checks every
+# player against csda (ADR 0024); CS_COACH_CSDA=<path> points elsewhere.
 uv run ruff check . && uv run ruff format --check .
 uv run basedpyright
 ```

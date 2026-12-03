@@ -29,3 +29,6 @@ htmlcov/
 # Re-include files that a global gitignore may exclude: the lockfile keeps installs reproducible (D14)
 !uv.lock
 !.python-version
+
+# --- Developer tools (e.g. bin/csda, ADR 0024): binaries are downloaded, not committed ---
+bin/

@@ -239,6 +239,22 @@ def test_world_death_counts_as_a_death_but_not_an_enemy_kill(tmp_path: Path) -> 
         assert con.execute("SELECT count(*) FROM int_kills").fetchall()[0][0] == 0
 
 
+def test_leaving_the_server_is_not_a_death(tmp_path: Path) -> None:
+    m = SynthMatch()
+    r1 = m.add_round()
+    r2 = m.add_round(length_s=60)
+    m.disconnect(r1, 20, USER)  # left mid-round (and came back)
+    m.disconnect(r2, 65, 2)  # left after the last round
+    m.kill(r2, 30, None, 3)  # a real world death (bomb, fall) still counts
+    with built(m, tmp_path) as con:
+        p = pm(con, USER)
+        assert p["n_deaths"] == 0
+        assert p["n_kast_rounds"] == 2  # survived round 1: leaving isn't dying
+        assert pm(con, 2)["n_deaths"] == 0
+        assert pm(con, 3)["n_deaths"] == 1
+        assert con.execute("SELECT count(*) FROM stg_kills").fetchall()[0][0] == 1
+
+
 def test_team_kill_is_not_a_kill_or_an_opening(tmp_path: Path) -> None:
     m = SynthMatch()
     r = m.add_round()

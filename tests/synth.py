@@ -142,6 +142,25 @@ class SynthMatch:
         self.kills.append(_Kill(r, t, attacker, victim, row))
         return t
 
+    def disconnect(self, r: Round, at_s: float, player: int) -> int:
+        """The player leaves the server. CS2 also logs a 'world' self-kill on the same tick."""
+        t = self.tick(r, at_s)
+        row = {
+            **self._common(r, t),
+            **self._player("user", player, r),
+            **self._player("attacker", player, r),
+            "weapon": "world",
+            "headshot": False,
+            "assistedflash": False,
+            "penetrated": 0,
+        }
+        self.rows["kills"].append(row)
+        self.kills.append(_Kill(r, t, player, player, row))
+        self.rows["disconnects"].append(
+            {**self._common(r, t), "user_steamid": sid(player), "reason": 2}
+        )
+        return t
+
     def damage(
         self,
         r: Round,
@@ -212,7 +231,7 @@ class SynthMatch:
                 if rows:
                     present = [c for c in columns if any(c in r for r in rows)]
                     frame = pd.DataFrame(
-                        [[r.get(c) for c in present] for r in rows], columns=present
+                        [[r.get(c) for c in present] for r in rows], columns=present, dtype=object
                     )
                     con.register("frame", frame)
                     con.execute("INSERT INTO t BY NAME SELECT * FROM frame")

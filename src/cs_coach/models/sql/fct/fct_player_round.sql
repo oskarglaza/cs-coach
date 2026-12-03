@@ -17,7 +17,9 @@ enemy_deaths AS (
         bool_or(k.is_opening) AS is_opening_death,
         bool_or(k.is_traded_death) AS is_traded_death,
         bool_or(s.n_alive_own > s.n_alive_enemy) AS is_death_at_advantage,
-        bool_or(s.victim_n_grenades > 0) AS is_death_with_utility
+        bool_or(s.victim_n_grenades > 0) AS is_death_with_utility,
+        bool_or(s.victim_n_damage_grenades > 0) AS is_death_with_damage_grenade,
+        min(k.tick) AS first_death_tick
     FROM int_kills AS k
     LEFT JOIN int_kill_state AS s USING (match_id, tick, victim_steamid)
     GROUP BY ALL
@@ -116,6 +118,11 @@ SELECT
     coalesce(ed.is_traded_death, false) AS is_traded_death,
     coalesce(ed.is_death_at_advantage, false) AS is_death_at_advantage,
     coalesce(ed.is_death_with_utility, false) AS is_death_with_utility,
+    -- Evidence flags (ADR 0026): rounds a debrief can point the user to.
+    coalesce(ed.n_deaths_to_enemies, 0) > 0 AND NOT coalesce(ed.is_traded_death, false)
+        AS is_untraded_death,
+    coalesce(ed.is_death_with_damage_grenade, false) AS is_death_with_damage_grenade,
+    ed.first_death_tick,
     coalesce(k.n_trade_kills, 0) AS n_trade_kills,
     coalesce(tc.n_trade_opportunities, 0) AS n_trade_opportunities,
     NOT coalesce(ad.has_died_in_round, false) AS has_survived,

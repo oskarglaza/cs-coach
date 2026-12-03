@@ -1,0 +1,82 @@
+# Drills the debrief can prescribe (ADR 0015). Metrics link to them by id in metrics.toml.
+# Each drill: a short name, roughly how long it takes, where you do it, and what to do, written
+# for someone who has never opened the console on purpose. First drafts (ADR 0026): edit freely.
+
+[[drill]]
+id = "counter_strafe_dm"
+name = "Counter-strafe deathmatch"
+minutes = 10
+where = "Deathmatch, before your first Premier match"
+steps = """
+Rifles only. In every fight, strafe, tap the opposite movement key to stop, and only then \
+shoot. If you catch yourself shooting while still moving, stop shooting and reset. Speed \
+doesn't matter yet: stopping first does."""
+
+[[drill]]
+id = "stop_then_shoot"
+name = "Stop, then shoot"
+minutes = 5
+where = "Practice with bots (Play → Practice), any map"
+steps = """
+Walk left and right in front of a bot. Each time, stop with the opposite key and fire one \
+shot at its head. Then do it with a two-shot burst. You're learning the rhythm \
+"move, stop, shoot", not aiming faster."""
+
+[[drill]]
+id = "second_player"
+name = "Play the second player"
+minutes = 0
+where = "Your next Premier matches"
+steps = """
+When a teammate is about to take a fight, stay a few steps behind them where you can see the \
+enemy who would kill them. If they die, you shoot back straight away. When you peek first, \
+make sure someone is set up to do the same for you."""
+
+[[drill]]
+id = "death_review"
+name = "Review your deaths"
+minutes = 10
+where = "The demo of your last match"
+steps = """
+Open the rounds listed below (in the demo viewer, open the console and type demo_gototick \
+followed by the tick). Pause just before you die and ask: who could have helped me here, \
+and what could I have thrown first?"""
+
+[[drill]]
+id = "opening_review"
+name = "Review your opening deaths"
+minutes = 10
+where = "The demo of your last match"
+steps = """
+Watch the rounds listed below. For each opening death, note whether you were peeking or \
+holding, and whether the enemy knew you were there. Most opening deaths at this level come \
+from peeking the same spot twice or wide-swinging into a held angle."""
+
+[[drill]]
+id = "hold_dont_peek"
+name = "Hold, don't peek"
+minutes = 0
+where = "Your next Premier matches"
+steps = """
+For the first 20 seconds of each round, hold an angle instead of peeking one. Pick a spot \
+where an enemy has to walk into your crosshair. Let them take the first fight on your terms."""
+
+[[drill]]
+id = "nade_before_fight"
+name = "A grenade before every planned fight"
+minutes = 0
+where = "Your next Premier matches"
+steps = """
+Whenever you have grenades and know where the fight will be, throw one first: a flash to \
+peek with, a molotov to clear a corner, an HE at a group. Count how many you died holding \
+at the end of the match."""
+
+[[drill]]
+id = "two_molotovs"
+name = "Learn two molotovs and one HE"
+minutes = 15
+where = "Practice with bots on your most-played map"
+steps = """
+Pick two common spots enemies hold on your most-played map and learn one molotov for each, \
+plus one HE for where enemies stack. In practice, open the console and type sv_cheats 1 then \
+sv_infinite_ammo 1 to throw as many as you like. Use them in your next match."""

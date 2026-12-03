@@ -275,6 +275,7 @@ def _core() -> Content:
     return Content(
         version="test",
         metrics=(content.metric("traded_death_rate"), content.metric("utility_damage_per_round")),
+        drills=content.drills,
     )
 
 
@@ -402,3 +403,8 @@ def test_load_player_matches(tmp_path: Path) -> None:
     other = next(r for r in rows if r.steamid == sid(2) and r.match_id == "c" * 64)
     assert other.rating == 9001 and not other.is_user
     assert current_centre(rows) == 10000  # unrated: lobby median of 9001, 10000 x7, 12000
+
+
+def test_beta_fit_needs_some_variation_in_outcomes() -> None:
+    assert fit_beta([RateObs(0, 10, 1.0)] * 20) is None  # nobody ever does it
+    assert fit_beta([RateObs(10, 10, 1.0)] * 20) is None  # everybody always does

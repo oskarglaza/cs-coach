@@ -29,6 +29,7 @@ SELECT
     v.health AS victim_health,
     v.equip_value AS victim_equip_value,
     v.n_grenades AS victim_n_grenades,
+    v.n_damage_grenades AS victim_n_damage_grenades,
     v.inventory AS victim_inventory
 FROM int_kills AS k
 LEFT JOIN sides AS s ON s.match_id = k.match_id AND s.kill_tick = k.tick

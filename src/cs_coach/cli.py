@@ -8,12 +8,15 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated
 
+import duckdb
 import typer
 from rich.console import Console
 from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeElapsedColumn
 from rich.table import Table
 
 from cs_coach import __version__, steam
+from cs_coach.coach.content import load_content
+from cs_coach.coach.debrief import build_debrief
 from cs_coach.config import (
     Config,
     ConfigError,
@@ -27,6 +30,7 @@ from cs_coach.ingest.manifest import Manifest, Status
 from cs_coach.ingest.pipeline import IngestReport, ingest
 from cs_coach.ingest.raw import RAW_DIR
 from cs_coach.models.runner import NothingToBuild, db_path, rebuild
+from cs_coach.render.terminal import render_debrief
 
 app = typer.Typer(
     name="cs-coach",
@@ -106,10 +110,12 @@ def main_callback(
         typer.Option("--version", callback=_version, is_eager=True, help="Show the version."),
     ] = False,
 ) -> None:
-    """With no command: read any new demos, then work out your stats. (Debriefs come later.)"""
+    """With no command: read any new demos, work out your stats and show your debrief."""
     if ctx.invoked_subcommand is None:
         ingest_command()
-        rebuild_command()
+        if rebuild_command():
+            console.print()
+            debrief_command()
 
 
 def user_steamid(config: Config, detection: steam.SteamDetection) -> int | None:
@@ -119,7 +125,7 @@ def user_steamid(config: Config, detection: steam.SteamDetection) -> int | None:
 
 
 @app.command("rebuild")
-def rebuild_command() -> None:
+def rebuild_command() -> bool:
     """Work out your stats again from the demos already read. Safe to run any time."""
     config = _load()
     data_dir = config.resolved_data_dir()
@@ -128,7 +134,7 @@ def rebuild_command() -> None:
             report = rebuild(data_dir, user_steamid=user_steamid(config, steam.detect()))
         except NothingToBuild:
             console.print("No demos read yet, so there are no stats to work out.")
-            return
+            return False
         except Exception as e:
             err.print(
                 "[red]Your demos were read, but working out the stats failed.[/red] "
@@ -137,6 +143,60 @@ def rebuild_command() -> None:
             )
             raise typer.Exit(1) from e
     console.print(f"Stats updated from {report.n_matches} match(es).")
+    return True
+
+
+@app.command("debrief")
+def debrief_command() -> None:
+    """Show what to work on next, from the demos already read."""
+    config = _load()
+    detection = steam.detect()
+    steamid = user_steamid(config, detection)
+    if steamid is None:
+        err.print(
+            "[yellow]I don't know which player is you.[/yellow] Set your SteamID with:\n"
+            "  cs-coach config set steamid <your 17-digit SteamID64>\n"
+            "(cs-coach doctor shows what I could find.)"
+        )
+        raise typer.Exit(1)
+
+    path = db_path(config.resolved_data_dir())
+    if not path.exists():
+        console.print("No stats yet. Run cs-coach to read your demos first.")
+        return
+    if _built_for(path) != steamid and not rebuild_command():
+        return
+
+    con = duckdb.connect(path, read_only=True)
+    try:
+        debrief = build_debrief(con, load_content())
+    finally:
+        con.close()
+
+    if debrief is None:
+        console.print(
+            "I couldn't find you in any of your demos yet, or none of your lobbies had a rated "
+            "player to compare you with. Play a Premier match, download it in CS2 "
+            "(Watch → Your Matches) and run cs-coach again."
+        )
+        return
+    render_debrief(debrief, console)
+    if not config.steamid and detection.account:
+        a = detection.account
+        console.print(
+            f"[dim]Coaching the Steam account {a.persona_name or a.account_name}. Not you? "
+            "Run cs-coach config set steamid <your SteamID64>.[/dim]"
+        )
+
+
+def _built_for(path: Path) -> int | None:
+    """The SteamID the stats were last worked out for."""
+    con = duckdb.connect(path, read_only=True)
+    try:
+        rows = con.execute("SELECT user_steamid FROM coach_settings").fetchall()
+    finally:
+        con.close()
+    return int(rows[0][0]) if rows and rows[0][0] is not None else None
 
 
 @app.command("ingest")

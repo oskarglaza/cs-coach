@@ -1,0 +1,41 @@
+# How much each metric matters for winning rounds, per rating band (ADR 0012).
+# priority = gap x impact; impact is 0-1. Hand-set first drafts (ADR 0026): change them when real
+# play contradicts the advice, and say why in the rationale.
+
+# Lower bound of each band (CS Rating). A player's band is the last start at or below them.
+band_starts = [0, 10000, 20000]
+
+[[impact]]
+metric = "moving_rifle_shot_rate"
+weights = [1.0, 0.8, 0.5]
+rationale = """
+At low ratings most gunfights are decided by who stops before shooting; higher up nearly \
+everyone does, so it separates players less."""
+
+[[impact]]
+metric = "traded_death_rate"
+weights = [0.8, 0.9, 0.9]
+rationale = """
+An untraded death is a player lost for nothing. It matters at every level and more as teams \
+start playing together."""
+
+[[impact]]
+metric = "opening_win_rate"
+weights = [0.6, 0.7, 0.8]
+rationale = """
+The first kill swings the round, but at low ratings rounds are chaotic enough that it decides \
+less than it does higher up."""
+
+[[impact]]
+metric = "unused_utility_death_rate"
+weights = [0.5, 0.7, 0.7]
+rationale = """
+Wasted grenades are wasted money and missed advantages; they matter more once opponents punish \
+fights taken without utility."""
+
+[[impact]]
+metric = "utility_damage_per_round"
+weights = [0.4, 0.6, 0.7]
+rationale = """
+Damage from grenades softens fights, but at low ratings aim and positioning decide more \
+rounds than utility damage does."""

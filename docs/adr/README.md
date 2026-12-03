@@ -30,3 +30,4 @@ One file per decision; see [0000](0000-record-architecture-decisions.md) for the
 | [0023](0023-model-conventions.md) | Model conventions | Accepted |
 | [0024](0024-validate-against-an-independent-parser.md) | Validate metrics against an independent parser | Accepted |
 | [0025](0025-coaching-core-metrics-references-and-shrinkage.md) | Coaching core: first metrics, reference pool and shrinkage estimators | Accepted |
+| [0026](0026-priority-sticky-focus-and-the-first-debrief.md) | Priority, sticky focus and the first debrief | Accepted |

@@ -47,6 +47,7 @@ class MetricEstimate(BaseModel):
     prior_strength: float  # tries or rounds of the user's own the reference is worth
     reference_ess: float  # Kish effective sample of the player-matches the prior was fitted on
     percentile: float | None  # 0-1 among players near the user's rating; None below the ESS bar
+    standing: float | None  # like percentile, but 1 = best whatever the direction, never gated
 
 
 class Assessment(BaseModel):
@@ -118,4 +119,5 @@ def estimate_metric(
         prior_strength=prior.strength,
         reference_ess=ess,
         percentile=cdf if ess >= params.MIN_REFERENCE_ESS else None,
+        standing=None if cdf is None else (cdf if metric.direction == "higher" else 1 - cdf),
     )

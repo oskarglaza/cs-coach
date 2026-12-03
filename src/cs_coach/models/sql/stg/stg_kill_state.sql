@@ -18,6 +18,10 @@ SELECT
             'Flashbang', 'Smoke Grenade', 'High Explosive Grenade', 'Molotov',
             'Incendiary Grenade', 'Decoy Grenade'
         )
-    )) AS n_grenades
+    )) AS n_grenades,
+    len(list_filter(
+        coalesce(s.inventory, []),
+        lambda i: i IN ('High Explosive Grenade', 'Molotov', 'Incendiary Grenade')
+    )) AS n_damage_grenades
 FROM raw_kill_state AS s
 WHERE is_player(s.steamid)

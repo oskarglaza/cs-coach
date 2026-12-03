@@ -24,3 +24,7 @@ Detection fails for a meaningful share of friends' set-ups.
 ## Amendment (2026-12-03, Phase 1)
 
 Settings: `steamid`, `demo_folders`, `auto_detect_replays`, `archive_demos`, `data_dir`, `archive_dir` (ADR 0008 amendment); the file only holds values that differ from the defaults. `cs-coach config` shows them; `config set`, `config add-folder` and `config remove-folder` change them. Ingestion doesn't need the SteamID (ADR 0022), so the first-run confirmation moves to the first debrief (Phase 3); `doctor` shows what was detected. Until the debrief exists, plain `cs-coach` just reads new demos.
+
+## Amendment (2026-12-03, ADR 0026)
+
+The debrief exists: plain `cs-coach` now reads new demos, rebuilds and shows it. The first-run SteamID confirmation is a one-line note at the end of the debrief, naming the auto-detected Steam account and how to change it, rather than a prompt.

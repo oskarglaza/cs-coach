@@ -1,4 +1,4 @@
-"""Coaching content (ADR 0015): the metric registry, read from `cs_coach/content/*.toml`.
+"""Coaching content (ADR 0015): metrics, drills and impact weights, from `cs_coach/content/`.
 
 `content_version` is a hash of every content file, so it changes whenever advice can change and
 nobody has to remember to bump it (ADR 0014, ADR 0025).
@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import tomllib
+from bisect import bisect_right
 from functools import cache
 from importlib.resources import files
 from importlib.resources.abc import Traversable
@@ -32,6 +33,8 @@ class MetricDef(BaseModel):
     denominator: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
     breakdowns: tuple[Literal["side", "map"], ...] = ()
     drills: tuple[str, ...] = ()
+    evidence: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]*$")
+    evidence_note: str = ""
     beginner: str
     advanced: str
 
@@ -46,19 +49,83 @@ class MetricDef(BaseModel):
         return self
 
 
+class Drill(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    id: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
+    name: str
+    minutes: int = Field(ge=0)  # 0 = done during normal matches
+    where: str
+    steps: str
+
+
+class Impact(BaseModel):
+    """Hand-set weights for one metric, one per rating band (ADR 0012)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    metric: str
+    weights: tuple[float, ...]
+    rationale: str
+    source: str = ""
+
+    @model_validator(mode="after")
+    def _in_range(self) -> Impact:
+        if not all(0 <= w <= 1 for w in self.weights):
+            raise ValueError(f"{self.metric}: impact weights must be between 0 and 1")
+        return self
+
+
 class Content(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     version: str
     metrics: tuple[MetricDef, ...]
+    drills: tuple[Drill, ...] = ()
+    band_starts: tuple[int, ...] = (0,)
+    impact: tuple[Impact, ...] = ()
 
     @model_validator(mode="after")
-    def _unique_ids(self) -> Content:
-        ids = [m.id for m in self.metrics]
-        dupes = sorted({i for i in ids if ids.count(i) > 1})
-        if dupes:
-            raise ValueError(f"metric ids used more than once: {', '.join(dupes)}")
+    def _consistent(self) -> Content:
+        for kind, ids in (
+            ("metric", [m.id for m in self.metrics]),
+            ("drill", [d.id for d in self.drills]),
+            ("impact", [i.metric for i in self.impact]),
+        ):
+            dupes = sorted({i for i in ids if ids.count(i) > 1})
+            if dupes:
+                raise ValueError(f"{kind} ids used more than once: {', '.join(dupes)}")
+        if (
+            not self.band_starts
+            or self.band_starts[0] != 0
+            or list(self.band_starts) != sorted(set(self.band_starts))
+        ):
+            raise ValueError("band_starts must start at 0 and increase")
+        drill_ids = {d.id for d in self.drills}
+        metric_ids = {m.id for m in self.metrics}
+        for m in self.metrics:
+            missing = [d for d in m.drills if d not in drill_ids]
+            if missing:
+                raise ValueError(f"{m.id} links to unknown drills: {', '.join(missing)}")
+        for i in self.impact:
+            if i.metric not in metric_ids:
+                raise ValueError(f"impact for unknown metric {i.metric}")
+            if len(i.weights) != len(self.band_starts):
+                raise ValueError(f"{i.metric}: one impact weight per band is needed")
         return self
+
+    def drill(self, drill_id: str) -> Drill:
+        for d in self.drills:
+            if d.id == drill_id:
+                return d
+        raise KeyError(drill_id)
+
+    def impact_weight(self, metric_id: str, rating: float) -> float:
+        """The metric's impact at this rating. A metric with no weights has impact 0."""
+        for i in self.impact:
+            if i.metric == metric_id:
+                return i.weights[max(bisect_right(self.band_starts, rating) - 1, 0)]
+        return 0.0
 
     def metric(self, metric_id: str) -> MetricDef:
         for m in self.metrics:
@@ -78,10 +145,24 @@ def load_content() -> Content:
 
 
 def read_content(root: Traversable) -> Content:
-    metrics_file = root / "metrics.toml"
-    data = tomllib.loads(metrics_file.read_text(encoding="utf-8"))
-    raw_metrics: object = data.get("metric", [])
-    return Content.model_validate({"version": content_version(root), "metrics": raw_metrics})
+    metrics = _toml(root / "metrics.toml")
+    drills = _toml(root / "drills.toml")
+    impact = _toml(root / "impact.toml")
+    return Content.model_validate(
+        {
+            "version": content_version(root),
+            "metrics": metrics.get("metric", []),
+            "drills": drills.get("drill", []),
+            "band_starts": impact.get("band_starts", [0]),
+            "impact": impact.get("impact", []),
+        }
+    )
+
+
+def _toml(file: Traversable) -> dict[str, object]:
+    if not file.is_file():
+        return {}
+    return tomllib.loads(file.read_text(encoding="utf-8"))
 
 
 def content_version(root: Traversable) -> str:

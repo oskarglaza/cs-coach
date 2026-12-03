@@ -22,7 +22,6 @@ from statistics import NormalDist
 from cs_coach.coach import params
 
 MIN_PRIOR_STRENGTH = 1.0  # alpha + beta never below this: a prior worth one observation
-_EPS = 1e-9
 
 
 @dataclass(frozen=True)
@@ -104,13 +103,16 @@ def kish_ess(weights: Sequence[float]) -> float:
 
 
 def fit_beta(obs: Sequence[RateObs]) -> BetaPrior | None:
-    """Weighted method of moments. None when there is nothing to fit on."""
+    """Weighted method of moments. None when there is nothing to fit on, or the reference never
+    varies (every rate 0, or every rate 1)."""
     obs = [o for o in obs if o.n > 0 and o.w > 0]
     total_wn = math.fsum(o.w * o.n for o in obs)
     if total_wn <= 0:
         return None
-    mu = math.fsum(o.w * o.x for o in obs) / total_wn
-    mu = min(max(mu, _EPS), 1 - _EPS)
+    total_wx = math.fsum(o.w * o.x for o in obs)
+    if total_wx <= 0 or total_wx >= total_wn:
+        return None  # nobody ever (or everybody always) does it: nothing to compare against
+    mu = total_wx / total_wn
     binom = mu * (1 - mu)
 
     # Var(p) = tau^2 (1 - 1/n) + mu(1 - mu)/n

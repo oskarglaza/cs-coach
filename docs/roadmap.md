@@ -214,6 +214,14 @@ Check whether "CS2" in the name is acceptable under Valve's trademark guidelines
 
 **Acceptance check:** a decided name, recorded in an ADR.
 
+### 5.7 Tips beyond the debrief
+
+Issue: [#27]
+
+Show tips (ADR 0027) outside the focus panel: a short tip after each match or session, and a queue of tips to read between games, picked for the player's current priorities rather than at random. Add a picture where words aren't enough (a throw, a position), in the HTML report. Blocked by 5.3.
+
+**Acceptance check:** after a session the player sees a tip tied to their current priorities; tips in the HTML report can carry a picture; the same demos give the same tips (ADR 0014).
+
 ## Phase 6 — stretch (ML)
 
 ### 6.1 Round win-probability impact model
@@ -250,3 +258,4 @@ Learn impact from round state at every kill (ADR 0013) instead of hand-set weigh
 [#24]: https://github.com/oskarglaza/cs-coach/issues/24
 [#25]: https://github.com/oskarglaza/cs-coach/issues/25
 [#26]: https://github.com/oskarglaza/cs-coach/issues/26
+[#27]: https://github.com/oskarglaza/cs-coach/issues/27

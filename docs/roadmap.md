@@ -114,7 +114,7 @@ Issue: [#13]
 
 **Acceptance check:** the author signs off both files; changes go in one commit.
 
-### 3.4 Two weeks of real play
+### 3.4 Thirty matches of real play
 
 Issue: [#14]
 

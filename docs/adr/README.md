@@ -13,7 +13,7 @@ One file per decision; see [0000](0000-record-architecture-decisions.md) for the
 | [0006](0006-storage-immutable-parquet-raw-layer-disposable-duckdb-derived-layer.md) | Storage: immutable Parquet raw layer, disposable DuckDB derived layer | Accepted |
 | [0007](0007-identity-and-keys.md) | Identity and keys | Accepted |
 | [0008](0008-read-demos-in-place-archive-them-compressed.md) | Read demos in place; archive them compressed | Accepted |
-| [0009](0009-mvp-scope-premier-demos-only.md) | MVP scope: Premier demos only | Accepted |
+| [0009](0009-mvp-scope-premier-demos-only.md) | MVP scope: Premier demos only | Amended: Competitive demos read (ADR 0029) |
 | [0010](0010-rating-axis-and-kernel-weighted-brackets.md) | Rating axis and kernel-weighted brackets | Accepted |
 | [0011](0011-empirical-bayes-shrinkage-and-display-thresholds.md) | Empirical Bayes shrinkage and display thresholds | Accepted |
 | [0012](0012-impact-model-hand-set-weights-first-win-probability-later.md) | Impact model: hand-set weights first, win probability later | Accepted |
@@ -33,3 +33,5 @@ One file per decision; see [0000](0000-record-architecture-decisions.md) for the
 | [0026](0026-priority-sticky-focus-and-the-first-debrief.md) | Priority, sticky focus and the first debrief | Accepted |
 | [0027](0027-tips-and-premier-rating-bands.md) | Tips apart from drills; impact weights per Premier colour band | Accepted |
 | [0028](0028-demo-download-stays-manual.md) | Demo download stays manual | Accepted |
+| [0029](0029-competitive-demos-count-for-the-user-not-the-reference.md) | Competitive demos count for the user, not for the reference | Accepted |
+| [0030](0030-one-player-several-steam-accounts.md) | One player, several Steam accounts | Accepted |

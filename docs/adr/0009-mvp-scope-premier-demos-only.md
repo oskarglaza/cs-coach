@@ -20,3 +20,7 @@ The MVP ingests Premier demos only (`comp_rank_type = 11`, confirmed in spike 00
 ## Revisit if
 
 Friends mostly play other modes, or Premier alone gives too few demos.
+
+## Amendment (2026-12-05, ADR 0029)
+
+Real demos confirm the mode codes: 12 is Competitive and 7 is Wingman (not 6, as expected above). ADR 0029 reads Competitive demos for the user's own data while the reference pool stays Premier-only.

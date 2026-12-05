@@ -138,6 +138,14 @@ Add the Tier A/B candidates that 3.4 shows are worth it (for example trade-kill 
 
 **Acceptance check:** each new metric has a test built with `tests/synth.py` and shows in the debrief.
 
+### 3.7 Read Competitive demos
+
+Issue: [#28]
+
+Read Competitive demos (mode code 12) as well as Premier ones. They count towards the user's own data, sessions, focus and evidence rounds, while the reference pool stays Premier-only (ADR 0029). `stg_player_matches` gains `mode` and `skill_group`; demos skipped earlier as Competitive are read again on the next ingest; Wingman's skip reason names the mode in words. Update the data contract in `CLAUDE.md` and the product vision's scope.
+
+**Acceptance check:** a synth test shows a Competitive match counting for the user but adding nothing to the reference pool or the centre; on the author's demos the 18 skipped Competitive demos are read after one `cs-coach` run.
+
 ## Phase 4 — convenience
 
 ### 4.1 Watch mode
@@ -222,6 +230,14 @@ Show tips (ADR 0027) outside the focus panel: a short tip after each match or se
 
 **Acceptance check:** after a session the player sees a tip tied to their current priorities; tips in the HTML report can carry a picture; the same demos give the same tips (ADR 0014).
 
+### 5.8 Several Steam accounts per player
+
+Issue: [#29]
+
+Count a player's main and other accounts as one player (ADR 0030): an `other_steamids` setting with `config add-account` / `remove-account`, every account left out of the reference pool, the centre from the main account's latest Premier match, and `doctor` listing other Steam accounts on the computer without adding them.
+
+**Acceptance check:** synth tests cover two accounts in one timeline, two accounts in the same match and the centre staying on the main after a smurf match; the debrief's closing note names the main and how many other accounts are counted.
+
 ## Phase 6 — stretch (ML)
 
 ### 6.1 Round win-probability impact model
@@ -259,3 +275,5 @@ Learn impact from round state at every kill (ADR 0013) instead of hand-set weigh
 [#25]: https://github.com/oskarglaza/cs-coach/issues/25
 [#26]: https://github.com/oskarglaza/cs-coach/issues/26
 [#27]: https://github.com/oskarglaza/cs-coach/issues/27
+[#28]: https://github.com/oskarglaza/cs-coach/issues/28
+[#29]: https://github.com/oskarglaza/cs-coach/issues/29

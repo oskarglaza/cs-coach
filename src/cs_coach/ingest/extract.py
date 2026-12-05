@@ -23,7 +23,6 @@ from demoparser2 import DemoParser  # pyright: ignore[reportMissingTypeStubs]
 from cs_coach.ingest.dem_info import info_path, match_time
 
 PARSER_NAME = "demoparser2"
-PREMIER_RANK_TYPE = 11  # comp_rank_type for Premier (spike 0001, G1)
 POSITION_EVERY_N_TICKS = 16  # 4 Hz at 64 tick
 
 ROLES = ("user", "attacker", "assister")
@@ -152,8 +151,7 @@ class ExtractError(Exception):
 @dataclass
 class Extraction:
     tables: dict[str, pd.DataFrame]
-    is_premier: bool
-    rank_type: int | None
+    rank_type: int | None  # comp_rank_type: the game mode (see `modes`)
     has_info_file: bool
     notes: list[str] = field(default_factory=list[str])
 
@@ -216,7 +214,6 @@ def extract(demo: Path) -> Extraction:
     }
     return Extraction(
         tables={name: _normalise(df) for name, df in tables.items()},
-        is_premier=rank_type == PREMIER_RANK_TYPE,
         rank_type=rank_type,
         has_info_file=has_info,
     )

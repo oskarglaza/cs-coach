@@ -60,7 +60,8 @@ class SynthMatch:
     match_time: dt.datetime = dt.datetime(2026, 1, 1, 20, 0, tzinfo=dt.UTC)
     halftime: int | None = None
     n_players: int = 10
-    ratings: dict[int, int] = field(default_factory=dict[int, int])
+    ratings: dict[int, int] = field(default_factory=dict[int, int])  # CS Rating, or skill group
+    rank_type: int = 11  # comp_rank_type: 11 Premier, 12 Competitive
     absent: set[tuple[int, int]] = field(default_factory=set[tuple[int, int]])  # (round, player)
     rounds: list[Round] = field(default_factory=list[Round])
     rows: dict[str, list[dict[str, Any]]] = field(
@@ -261,7 +262,7 @@ class SynthMatch:
                 "name": f"player{p}",
                 "team_num": self.team(p, 1),
                 "rank": self.ratings.get(p, 10000),
-                "comp_rank_type": 11,
+                "comp_rank_type": self.rank_type,
             }
             for p in players
         ]

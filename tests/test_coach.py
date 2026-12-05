@@ -222,6 +222,7 @@ def pmatch(
     util: float = 50,
     rounds: float = 20,
     util_var: float | None = 400,
+    mode: str = "premier",
 ) -> PlayerMatch:
     return PlayerMatch(
         match_id=match,
@@ -236,6 +237,7 @@ def pmatch(
             "n_rounds": rounds,
         },
         round_var={"utility_damage": util_var},
+        mode=mode,
     )
 
 
@@ -274,6 +276,20 @@ def test_reference_excludes_the_user_and_unrated_players() -> None:
     assert [w.row.steamid for w in ref.rows] == [sid(2)]
     assert ref.rows[0].w == 1.0
     assert [r.steamid for r in user_rows(rows)] == [sid(1)]
+
+
+def test_competitive_matches_give_no_centre_or_reference_rows() -> None:
+    """Even if a Competitive row carried a rating, it stays out (ADR 0029)."""
+    rows = [
+        pmatch("p", 1, 9000, user=True, hours=0),
+        pmatch("p", 2, 9500),
+        pmatch("c", 1, 4, user=True, hours=5, mode="competitive"),
+        pmatch("c", 2, 6, mode="competitive"),
+    ]
+    assert match_centre(rows, "c") is None
+    assert current_centre(rows) == 9000
+    assert [w.row.match_id for w in build_reference(rows, 9000).rows] == ["p"]
+    assert [r.match_id for r in user_rows(rows)] == ["p", "c"]
 
 
 # --- estimates ------------------------------------------------------------------------------

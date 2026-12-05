@@ -20,7 +20,7 @@ from cs_coach.coach.estimate import assess
 from cs_coach.coach.evidence import load_evidence
 from cs_coach.coach.focus import replay, rows_up_to, split_sessions
 from cs_coach.coach.priority import prioritise
-from cs_coach.coach.reference import PlayerMatch
+from cs_coach.coach.reference import PlayerMatch, load_player_matches
 from cs_coach.config import CONFIG_ENV_VAR, Config, save_config
 from cs_coach.models.runner import rebuild
 from cs_coach.render.terminal import render_debrief
@@ -307,3 +307,58 @@ def test_cli_debrief(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(cli.steam, "detect", steam.SteamDetection)
     unknown = runner.invoke(cli.app, ["debrief"])
     assert unknown.exit_code == 1 and "which player is you" in unknown.output
+
+
+# --- Competitive matches (ADR 0029) --------------------------------------------------------
+
+
+@pytest.fixture
+def with_competitive(tmp_path: Path) -> Path:
+    """The two Premier matches, then a Competitive one in the latest session. Its lobby has skill
+    groups (here 3-7), which must not be read as CS Ratings; the user has no skill group yet."""
+    data = tmp_path / "data"
+    _write_matches(data)
+    m = SynthMatch(
+        match_id="c" * 64,
+        match_time=_T0 + dt.timedelta(hours=31),
+        rank_type=12,
+        ratings={1: 0} | {p: 3 + p % 5 for p in range(2, 11)},
+    )
+    for _ in range(3):
+        r = m.add_round("CT")
+        m.kill(r, 10, 6, 1)
+    m.write(data)
+    return rebuild(data, user_steamid=sid(1)).db_path
+
+
+def test_competitive_counts_for_the_user_not_the_reference(with_competitive: Path) -> None:
+    content = load_content()
+    con = duckdb.connect(with_competitive, read_only=True)
+    try:
+        staged = con.execute(
+            "SELECT steamid, mode, rating, skill_group FROM stg_player_matches "
+            "WHERE match_id = ? ORDER BY steamid",
+            ["c" * 64],
+        ).fetchall()
+        rows = load_player_matches(con, content)
+        d = build_debrief(con, content)
+    finally:
+        con.close()
+
+    assert staged[0] == (sid(1), "competitive", None, None)  # 0 = no skill group yet
+    assert staged[1] == (sid(2), "competitive", None, 5)
+    comp = [r for r in rows if r.match_id == "c" * 64]
+    assert comp and all(r.mode == "competitive" and r.rating is None for r in comp)
+
+    assert d is not None
+    assert d.n_matches == 3  # the user's Competitive match counts ...
+    assert d.centre_rating == 10000 and d.is_user_rated  # ... but the centre is from Premier
+    a = assess(content, rows)
+    premier_only = assess(content, [r for r in rows if r.match_id != "c" * 64 or r.is_user])
+    assert a is not None and premier_only is not None
+    assert a.reference_ess == premier_only.reference_ess
+    assert [m.mode for m in d.session] == ["premier", "competitive"]
+
+    console = Console(record=True, width=120)
+    render_debrief(d, console)
+    assert "Synth (Competitive) L 0-3" in console.export_text()

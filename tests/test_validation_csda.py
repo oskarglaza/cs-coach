@@ -139,6 +139,7 @@ def csda_matches(tmp_path_factory: pytest.TempPathFactory) -> dict[str, dict[str
         ).fetchall()
     finally:
         con.close()
+    rows = [r for r in rows if Path(r[1]).exists()]  # demos can be moved after they're read
     assert rows, "no ingested demos in the data folder"
     root = tmp_path_factory.mktemp("csda")
     with ThreadPoolExecutor(max_workers=4) as pool:

@@ -15,7 +15,7 @@ from typing import Protocol
 
 from cs_coach import __version__
 from cs_coach.config import ARCHIVE_DIR
-from cs_coach.ingest import raw
+from cs_coach.ingest import modes, raw
 from cs_coach.ingest.dem_info import info_path
 from cs_coach.ingest.files import DemoFile, archive_demo, discover_demos, sha256_file
 from cs_coach.ingest.manifest import Manifest, ManifestRow, Status
@@ -26,8 +26,6 @@ class ExtractionLike(Protocol):
 
     @property
     def tables(self) -> Mapping[str, object]: ...
-    @property
-    def is_premier(self) -> bool: ...
     @property
     def rank_type(self) -> int | None: ...
     @property
@@ -104,7 +102,8 @@ def ingest(
 def _unchanged(row: ManifestRow | None, demo: DemoFile, parser_ver: str) -> bool:
     """True when this exact file was handled before and doing it again wouldn't change anything.
 
-    Failed demos are retried only when the code that read them has changed.
+    Failed demos are retried only when the code that read them has changed. Skipped demos are
+    read again once their mode is one cs-coach reads (ADR 0029).
     """
     if row is None or row.size_bytes != demo.size_bytes or row.mtime_ns != demo.mtime_ns:
         return False
@@ -112,6 +111,8 @@ def _unchanged(row: ManifestRow | None, demo: DemoFile, parser_ver: str) -> bool
         return False
     if row.status == Status.FAILED:
         return row.parser_version == parser_ver and row.app_version == __version__
+    if row.status == Status.SKIPPED:
+        return not modes.is_read(row.rank_type)
     return True
 
 
@@ -170,8 +171,8 @@ def _ingest_one(  # noqa: PLR0911 (one early return per way a demo can end)
 
     row.rank_type = extraction.rank_type
     row.has_info_file = extraction.has_info_file
-    if not extraction.is_premier:
-        return done(Status.SKIPPED, _skip_reason(extraction.rank_type))
+    if not modes.is_read(extraction.rank_type):
+        return done(Status.SKIPPED, modes.skip_reason(extraction.rank_type))
 
     try:
         raw.write_tables(run.data_dir, row.match_id, extraction.tables)
@@ -197,16 +198,6 @@ def _archive(demo: Path, archive_dir: Path, match_id: str) -> tuple[bool, str | 
     except OSError as e:
         return False, f"parsed fine, but the backup copy couldn't be saved ({e.strerror or e})"
     return True, None
-
-
-_MODES = {0: "an unranked mode", 6: "Competitive", 7: "Wingman"}
-
-
-def _skip_reason(rank_type: int | None) -> str:
-    mode = _MODES.get(rank_type) if rank_type is not None else None
-    if mode:
-        return f"not a Premier match ({mode}); only Premier is supported for now"
-    return f"not a Premier match (mode code {rank_type}); only Premier is supported for now"
 
 
 def _reason(e: Exception) -> str:

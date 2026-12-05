@@ -27,6 +27,7 @@ What the demos show (checked in `scratch/`, not committed):
 - The author's own sample grows by every Competitive match played, with no new dependency.
 - Lobby-relative metrics (opening duels, being traded) depend on who you play against. In a weaker Competitive lobby the user's numbers may look better than they would at their Premier rating, and in a stronger one worse. Accepted for now: the reference stays honest, and only the user's side mixes lobbies. 3.4's verdict should say whether advice looked off after Competitive sessions.
 - ADR 0009's "Premier only" scope is amended by this ADR; product vision §"Out of MVP scope" and the data contract in `CLAUDE.md` ("Only Premier demos … get raw files") change with the implementation.
+- First run on real data (5 December): the 17 skipped Competitive demos still on disk were read on the next `cs-coach` run, and the debrief went from 14 to 23 of the author's matches while the centre stayed on his latest Premier rating. The mode is set per match in `stg_matches` (the most common `comp_rank_type`, as at ingest) and the codes live in `ingest/modes.py`.
 - Skill groups are kept in staging, so a later secondary axis (product vision: "Competitive ranks as a secondary axis") needs no re-ingest.
 
 ## Revisit if

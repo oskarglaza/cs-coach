@@ -64,7 +64,7 @@ uv run basedpyright
 
 **Naming.** snake_case everywhere. `side` ∈ {`'CT'`, `'T'`}. Booleans prefixed `is_`/`has_`. Counts `n_*`. Rates are 0–1 floats named `*_rate`. Ticks `*_tick`, seconds `*_s`.
 
-**Raw tables (schema version 1, ADR 0022).** Close to demoparser2's output: parser column names, every row carries `match_id` first, ticks/counts/ratings/team numbers pinned to `BIGINT` and SteamIDs to `BIGINT`. Renaming to the conventions above (`rating`, `side`, `round_num`, …) and all cleaning happens in `stg_*`. Only Premier demos (`comp_rank_type = 11`) get raw files; others are `skipped` in the manifest. Bump `SCHEMA_VERSION` in `ingest/raw.py` whenever a raw table changes shape.
+**Raw tables (schema version 1, ADR 0022).** Close to demoparser2's output: parser column names, every row carries `match_id` first, ticks/counts/ratings/team numbers pinned to `BIGINT` and SteamIDs to `BIGINT`. Renaming to the conventions above (`rating`, `side`, `round_num`, …) and all cleaning happens in `stg_*`. Only Premier (`comp_rank_type = 11`) and Competitive (`12`) demos get raw files (ADR 0029, codes in `ingest/modes.py`); others, such as Wingman (`7`), are `skipped` in the manifest. `stg_matches.mode` ∈ {`'premier'`, `'competitive'`}; in Competitive `rank` is the map's skill group, so it goes in `skill_group` and `rating` stays NULL. Bump `SCHEMA_VERSION` in `ingest/raw.py` whenever a raw table changes shape.
 - `manifest`: one row per demo file seen (`path`, `size_bytes`, `mtime_ns`, `match_id`, `status` ∈ {ingested, skipped, failed}, `reason`, `parser`, `parser_version`, `schema_version`, `app_version`, `has_info_file`, `rank_type`, `is_archived`, `ingested_at`)
 - `matches`: one per match (`map_name`, `server_name`, `patch_version`, `match_time` + `match_time_source` ∈ {info_file, file_mtime}, `tickrate`, `n_players`)
 - `player_matches`: one per player per match, at the first freeze end (`steamid`, `name`, `team_num`, `rank` = pre-match CS Rating, 0 = unrated, `comp_rank_type`, `comp_wins`, `rank_if_*`) joined to the match-end `rank_update` (`rank_old`, `rank_new`, `rank_change`, `rank_type_id`, `num_wins`). No `is_user`: the user is a setting, so it's derived in `stg_*`.
@@ -78,7 +78,7 @@ uv run basedpyright
 
 ## Coaching logic (summary)
 
-- Reference pool: all player-matches in the user's own Premier demos, Gaussian-weighted by rating distance (D10). Unrated players excluded; when the user is unrated, centre on the lobby's median rating.
+- Reference pool: all player-matches in the user's own Premier demos, Gaussian-weighted by rating distance (D10). Unrated players excluded; when the user is unrated, centre on the lobby's median rating. The user's Competitive matches count for the user's own data but give no reference rows and no centre (ADR 0029).
 - Shrinkage: beta-binomial for rates, normal-normal for continuous metrics (D11). Show percentiles only when the effective reference sample is ≥ 50; label "early estimate" until personal weight ≥ 0.5.
 - priority = gap × impact; impact from `content/impact.toml` per rating band (D12).
 - One sticky weekly focus, derived by replaying sessions (gap > 4 h = new session) in order (D14).

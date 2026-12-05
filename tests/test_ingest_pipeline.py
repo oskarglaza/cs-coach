@@ -6,7 +6,7 @@ from pathlib import Path
 import duckdb
 
 from cs_coach.config import ARCHIVE_DIR
-from cs_coach.ingest import raw
+from cs_coach.ingest import modes, raw
 from cs_coach.ingest.dem_info import info_path
 from cs_coach.ingest.extract import ExtractError
 from cs_coach.ingest.manifest import Manifest
@@ -98,17 +98,53 @@ def test_demo_files_are_never_modified(demo_dir: Path, tmp_path: Path) -> None:
     assert before == after
 
 
-def test_non_premier_is_skipped_with_a_reason(demo_dir: Path, tmp_path: Path) -> None:
+def wingman(_: Path) -> FakeExtraction:
+    return FakeExtraction(fake_tables(), rank_type=modes.WINGMAN)
+
+
+def competitive(_: Path) -> FakeExtraction:
+    return FakeExtraction(fake_tables(), rank_type=modes.COMPETITIVE)
+
+
+def test_other_modes_are_skipped_with_a_reason(demo_dir: Path, tmp_path: Path) -> None:
     data = tmp_path / "data"
-    report = run(
-        demo_dir,
-        data,
-        extractor=lambda _: FakeExtraction(fake_tables(), is_premier=False, rank_type=7),
-    )
+    report = run(demo_dir, data, extractor=wingman)
     assert statuses(report) == ["skipped"] * 3
-    assert "Wingman" in (report.outcomes[0].reason or "")
+    assert (report.outcomes[0].reason or "").startswith("Wingman match")
     assert not (data / "raw" / "kills").exists()
     assert not (data / "demos").exists()
+
+
+def test_competitive_demos_are_read(demo_dir: Path, tmp_path: Path) -> None:
+    data = tmp_path / "data"
+    report = run(demo_dir, data, extractor=competitive)
+    assert statuses(report) == ["ingested"] * 3
+    assert {r.rank_type for r in Manifest.load(data).rows()} == {modes.COMPETITIVE}
+
+
+def test_unknown_modes_are_named_by_their_code(demo_dir: Path, tmp_path: Path) -> None:
+    report = run(
+        demo_dir, tmp_path / "data", extractor=lambda _: FakeExtraction(fake_tables(), rank_type=99)
+    )
+    assert "code 99" in (report.outcomes[0].reason or "")
+
+
+def test_demos_skipped_in_a_mode_now_read_are_read_again(demo_dir: Path, tmp_path: Path) -> None:
+    """A Competitive demo skipped before ADR 0029 is read on the next run, with nothing to do."""
+    data = tmp_path / "data"
+    run(demo_dir, data, extractor=wingman)
+    manifest = Manifest.load(data)
+    for row in manifest.rows():
+        row.rank_type = modes.COMPETITIVE  # what an older version recorded for Competitive
+        manifest.upsert(row)
+    manifest.save()
+
+    report = run(demo_dir, data, extractor=competitive)
+    assert statuses(report) == ["ingested"] * 3
+    assert statuses(run(demo_dir, data, extractor=competitive)) == ["unchanged"] * 3
+
+    assert statuses(run(demo_dir, tmp_path / "other", extractor=wingman)) == ["skipped"] * 3
+    assert statuses(run(demo_dir, tmp_path / "other", extractor=wingman)) == ["unchanged"] * 3
 
 
 def test_failures_are_recorded_and_not_retried_until_code_changes(

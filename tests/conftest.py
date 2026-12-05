@@ -12,7 +12,6 @@ from cs_coach.ingest.raw import RAW_TABLES
 @dataclass
 class FakeExtraction:
     tables: dict[str, pd.DataFrame]
-    is_premier: bool = True
     rank_type: int | None = 11
     has_info_file: bool = False
     notes: list[str] = field(default_factory=list[str])

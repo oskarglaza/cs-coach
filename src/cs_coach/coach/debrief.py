@@ -20,7 +20,7 @@ from cs_coach.coach.content import Content, Drill, MetricDef, Tip
 from cs_coach.coach.estimate import MetricEstimate
 from cs_coach.coach.evidence import EvidenceRound, load_evidence
 from cs_coach.coach.focus import FocusPeriod, Session, replay
-from cs_coach.coach.reference import PlayerMatch, load_player_matches
+from cs_coach.coach.reference import PlayerMatch, centre_match, load_player_matches
 from cs_coach.ingest import raw
 
 Trend = Literal["new", "up", "down", "flat"]
@@ -34,6 +34,7 @@ class MatchResult(BaseModel):
     match_time: dt.datetime
     rounds_won: int
     rounds_lost: int
+    mode: str = "premier"  # or 'competitive' (ADR 0029)
 
     @property
     def result(self) -> Literal["W", "L", "D"]:
@@ -116,13 +117,13 @@ def build_debrief(con: duckdb.DuckDBPyConnection, content: Content) -> Debrief |
         line = next(x for x in lines if x.metric_id == r.focus.metric_id)
         focus = _focus_item(con, content, r.focus, line, latest)
 
-    user_latest = [x for x in session_rows if x.match_id == latest.match_ids[-1]]
+    centred_on = centre_match(rows)  # the latest Premier match, not a Competitive one (ADR 0029)
     return Debrief(
         code_version=__version__,
         content_version=content.version,
         schema_version=raw.SCHEMA_VERSION,
         centre_rating=a.centre,
-        is_user_rated=bool(user_latest and user_latest[0].rating is not None),
+        is_user_rated=centred_on is not None and centred_on.rating is not None,
         n_matches=a.n_user_matches,
         n_sessions=len(r.sessions),
         reference_ess=a.reference_ess,
@@ -196,7 +197,7 @@ def _trend(period: FocusPeriod, line: MetricLine, latest: Session) -> Trend:
 
 def _results(con: duckdb.DuckDBPyConnection, match_ids: Sequence[str]) -> tuple[MatchResult, ...]:
     rows = con.execute(
-        "SELECT match_id, map_name, match_time, n_rounds_won, n_rounds_lost "
+        "SELECT match_id, map_name, match_time, n_rounds_won, n_rounds_lost, mode "
         "FROM fct_player_match WHERE is_user AND list_contains(?, match_id) "
         "ORDER BY match_time, match_id",
         [list(match_ids)],
@@ -208,6 +209,7 @@ def _results(con: duckdb.DuckDBPyConnection, match_ids: Sequence[str]) -> tuple[
             match_time=cast(dt.datetime, r[2]),
             rounds_won=int(r[3]),
             rounds_lost=int(r[4]),
+            mode=str(r[5]),
         )
         for r in rows
     )

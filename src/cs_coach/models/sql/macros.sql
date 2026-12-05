@@ -11,3 +11,8 @@ CREATE MACRO is_player(steamid) AS coalesce(steamid, 0) > 0;
 
 -- Ticks → seconds with the match's tickrate.
 CREATE MACRO ticks_to_s(ticks, tickrate) AS ticks / tickrate::DOUBLE;
+
+-- Game mode from the demo's comp_rank_type (codes as in ingest/modes.py). Only Premier and
+-- Competitive demos have raw files (ADR 0029); anything else is NULL.
+CREATE MACRO mode_of(rank_type) AS
+    CASE rank_type WHEN 11 THEN 'premier' WHEN 12 THEN 'competitive' END;

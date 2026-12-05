@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from cs_coach.ingest import extract
+from cs_coach.ingest import extract, modes
 from cs_coach.ingest.raw import RAW_TABLES
 
 
@@ -72,7 +72,7 @@ REAL_DEMO = os.environ.get("CS_COACH_TEST_DEMO")
 def test_real_demo() -> None:
     x = extract.extract(Path(REAL_DEMO or ""))
     assert set(x.tables) == set(RAW_TABLES)
-    assert x.is_premier and x.rank_type == extract.PREMIER_RANK_TYPE
+    assert x.rank_type == modes.PREMIER
     pm = x.tables["player_matches"]
     assert len(pm) >= 10
     assert min(int(s) for s in pm["steamid"]) >= 76561197960265728

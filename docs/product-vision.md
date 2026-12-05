@@ -49,7 +49,7 @@ Leetify covers diagnosis. CS2 Coach owns the rest of the loop.
 
 ## 6. Bracket comparison and data sources
 
-**Rating axis:** Premier CS Rating, read from each demo (demoparser2 player fields `rank` / `comp_rank_type`; confirmed in the Phase 0 spike). The MVP ingests **Premier demos only**; other modes are recorded as skipped. Competitive ranks may be supported later as a secondary axis.
+**Rating axis:** Premier CS Rating, read from each demo (demoparser2 player fields `rank` / `comp_rank_type`; confirmed in the Phase 0 spike). The MVP reads Premier and Competitive demos: Competitive matches count towards the user's own data, while the reference pool stays Premier-only, because Competitive skill groups aren't on the CS Rating scale (ADR 0029). Other modes are recorded as skipped. Competitive ranks may be supported later as a secondary axis.
 
 **Brackets** are a sliding window weighted by rating distance (Gaussian kernel), not hard bins. The 5,000-point colour bands are for display only. "Bracket above" is the same window centred higher, drawn from higher-rated players in the user's own lobbies, and is shown only when the effective sample is large enough.
 
@@ -112,7 +112,7 @@ Explanations and drills are pitched to the user's level: more context and fundam
 
 The MVP is built around the author's own bracket, but metric definitions, bracket handling and the impact model should not hard-code assumptions about low ratings.
 
-**Out of MVP scope:** Leetify integration, Competitive/Wingman demos, FACEIT support, LLM-generated text, hosted service, custom 2D replay viewer, automatic demo download.
+**Out of MVP scope:** Leetify integration, Wingman demos, Competitive lobbies as a reference, FACEIT support, LLM-generated text, hosted service, custom 2D replay viewer, automatic demo download.
 
 ## 11. Later ideas
 

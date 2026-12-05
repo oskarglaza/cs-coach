@@ -78,6 +78,8 @@ def _header(d: Debrief) -> RenderableType:
 def _result(m: MatchResult) -> str:
     colour = {"W": "green", "L": "red", "D": "yellow"}[m.result]
     name = (m.map_name or "?").removeprefix("de_").capitalize()
+    if m.mode == "competitive":
+        name += " (Competitive)"
     return f"{name} [{colour}]{m.result}[/{colour}] {m.rounds_won}-{m.rounds_lost}"
 
 

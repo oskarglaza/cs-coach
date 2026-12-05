@@ -34,3 +34,13 @@ Options considered:
 ## Revisit if
 
 `csda` changes its definitions or output, or a second reference (Leetify API) disagrees with it.
+
+## Amendment (2026-12-05, 38 demos)
+
+With the first beta tester's demos and Competitive demos (ADR 0029), 38 demos and 380 player-matches. Three differences turned up, each in how a match or round ends, and each fixed to agree with `csda` and the scoreboard:
+
+- **Deaths after the match is over don't count.** When the bomb wins the last round, players can die to the blast a few ticks after the round end. `stg_kills` drops deaths after the last round's end. Deaths after any other round's end still count, as before.
+- **An event on a round's first tick belongs to the round before.** A 4 HP hit landed on the tick the next round started, before the respawn. Counted in the new round, it made the victim's next hit look 4 HP smaller, because damage is the drop in health since the previous hit. Kills, damage, shots, blinds and grenades now join the round whose start they follow strictly. Bomb events don't: the bomb is handed out on that tick.
+- **A surrender in freeze time is still a round.** The round has no freeze end, so its freeze time ends with the round, as in `csda` and on the scoreboard.
+
+The check also skips demos that have been moved since they were read.

@@ -17,5 +17,7 @@ SELECT
     g.y,
     g.z
 FROM raw_grenades AS g
-ASOF JOIN stg_rounds AS r ON g.match_id = r.match_id AND g.tick >= r.start_tick
+-- An event on a round's first tick happened before the respawn, so it belongs to the round
+-- before (a hit there would otherwise make the next one look smaller).
+ASOF JOIN stg_rounds AS r ON g.match_id = r.match_id AND g.tick > r.start_tick
 WHERE NOT coalesce(g.is_warmup_period, false) AND is_player(g.user_steamid)

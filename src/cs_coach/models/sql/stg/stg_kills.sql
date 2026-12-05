@@ -1,7 +1,9 @@
 -- One row per player_death, assigned to the round whose start it follows.
 -- Includes world, self and team kills (flagged); downstream decides which to count.
 -- Leaving the server isn't a death: CS2 logs it as a 'world' self-kill on the tick of the
--- disconnect, and those rows are dropped here (ADR 0024).
+-- disconnect, and those rows are dropped here (ADR 0024). Deaths after the last round has ended
+-- (e.g. to the bomb that won it) come after the match is over and are dropped too; deaths after
+-- any other round's end still count, as on the scoreboard.
 SELECT
     k.match_id,
     r.round_num,
@@ -33,8 +35,11 @@ SELECT
         AND k.attacker_steamid <> k.user_steamid
         AND k.attacker_team_num = k.user_team_num AS is_teamkill
 FROM raw_kills AS k
-ASOF JOIN stg_rounds AS r ON k.match_id = r.match_id AND k.tick >= r.start_tick
+-- An event on a round's first tick happened before the respawn, so it belongs to the round
+-- before (a hit there would otherwise make the next one look smaller).
+ASOF JOIN stg_rounds AS r ON k.match_id = r.match_id AND k.tick > r.start_tick
 WHERE NOT coalesce(k.is_warmup_period, false)
+    AND NOT (r.next_start_tick IS NULL AND k.tick > r.end_tick)
     AND NOT (
         weapon_id(k.weapon) = 'world'
         AND k.attacker_steamid = k.user_steamid

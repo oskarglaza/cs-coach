@@ -80,7 +80,16 @@ class SynthMatch:
             return CT if start == T else T
         return start
 
-    def add_round(self, winner: str = "CT", *, length_s: float = 60, freeze_s: float = 15) -> Round:
+    def add_round(
+        self,
+        winner: str = "CT",
+        *,
+        length_s: float = 60,
+        freeze_s: float = 15,
+        surrender_at_s: float | None = None,
+    ) -> Round:
+        """surrender_at_s: the losing side surrenders that long into freeze time, so the round
+        ends with no freeze end or buy time end."""
         start = self.rounds[-1].end_tick + 7 * self.tickrate if self.rounds else 100
         freeze = start + int(freeze_s * self.tickrate)
         r = Round(
@@ -91,6 +100,10 @@ class SynthMatch:
             end_tick=freeze + int(length_s * self.tickrate),
             winner=winner,
         )
+        if surrender_at_s is not None:
+            r.freeze_end_tick = r.buytime_end_tick = r.end_tick = start + int(
+                surrender_at_s * self.tickrate
+            )
         self.rounds.append(r)
         played = r.num - 1
         ev = self.rows["round_events"]
@@ -99,15 +112,18 @@ class SynthMatch:
             self._economy(r, start - 1, "buytime_end")
             ev.append(self._event("begin_new_match", start + 1, played))
         ev.append(self._event("round_start", start, played, round=float(r.num)))
-        ev.append(self._event("round_freeze_end", freeze, played))
-        ev.append(self._event("buytime_ended", r.buytime_end_tick, played))
+        if surrender_at_s is None:
+            ev.append(self._event("round_freeze_end", freeze, played))
+            ev.append(self._event("buytime_ended", r.buytime_end_tick, played))
+        reason = "x" if surrender_at_s is None else f"{'ct' if winner == 'T' else 't'}_surrender"
         ev.append(
             self._event(
-                "round_end", r.end_tick, r.num, round=float(r.num), winner=winner, reason="x"
+                "round_end", r.end_tick, r.num, round=float(r.num), winner=winner, reason=reason
             )
         )
-        self._economy(r, freeze, "freeze_end")
-        self._economy(r, r.buytime_end_tick, "buytime_end")
+        if surrender_at_s is None:
+            self._economy(r, freeze, "freeze_end")
+            self._economy(r, r.buytime_end_tick, "buytime_end")
         return r
 
     def tick(self, r: Round, at_s: float) -> int:

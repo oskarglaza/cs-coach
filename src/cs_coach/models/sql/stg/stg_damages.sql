@@ -28,5 +28,7 @@ SELECT
         AND d.attacker_steamid <> d.user_steamid
         AND d.attacker_team_num = d.user_team_num AS is_team_damage
 FROM raw_damages AS d
-ASOF JOIN stg_rounds AS r ON d.match_id = r.match_id AND d.tick >= r.start_tick
+-- An event on a round's first tick happened before the respawn, so it belongs to the round
+-- before (a hit there would otherwise make the next one look smaller).
+ASOF JOIN stg_rounds AS r ON d.match_id = r.match_id AND d.tick > r.start_tick
 WHERE NOT coalesce(d.is_warmup_period, false)

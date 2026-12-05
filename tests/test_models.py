@@ -269,11 +269,54 @@ def test_team_kill_is_not_a_kill_or_an_opening(tmp_path: Path) -> None:
 def test_death_after_round_end_still_counts_as_survived_for_kast(tmp_path: Path) -> None:
     m = SynthMatch()
     r = m.add_round(length_s=60)
+    m.add_round()
     m.kill(r, 62, 6, USER)  # after the round ended
     with built(m, tmp_path) as con:
         p = pm(con, USER)
         assert p["n_deaths"] == 1
-        assert p["n_kast_rounds"] == 1
+        assert p["n_kast_rounds"] == 2
+
+
+def test_death_after_the_last_round_ended_does_not_count(tmp_path: Path) -> None:
+    """The bomb that won the match kills a player a few ticks later: the match is already over
+    (csda doesn't count it either)."""
+    m = SynthMatch()
+    m.add_round()
+    last = m.add_round("T", length_s=60)
+    m.kill(last, 60.2, None, 6, weapon="planted_c4")
+    m.kill(last, 30, USER, 7)
+    with built(m, tmp_path) as con:
+        assert pm(con, 6)["n_deaths"] == 0
+        assert pm(con, 7)["n_deaths"] == 1
+
+
+def test_hit_on_a_rounds_first_tick_belongs_to_the_round_before(tmp_path: Path) -> None:
+    """A hit just before the respawn shares its tick with the next round's start. Counting it in
+    the new round would make the victim's first real hit there look smaller."""
+    m = SynthMatch()
+    r1, r2 = m.add_round(), m.add_round()
+    on_start_s = (r2.start_tick - r1.freeze_end_tick) / m.tickrate
+    m.damage(r1, on_start_s, 7, USER, dmg_health=4, health_after=96)
+    m.damage(r2, 5, 6, USER, dmg_health=26, health_after=74)
+    with built(m, tmp_path) as con:
+        hits = con.execute(
+            "SELECT round_num, damage FROM stg_damages WHERE victim_steamid = ? ORDER BY tick",
+            [sid(USER)],
+        ).fetchall()
+    assert hits == [(1, 4), (2, 26)]
+
+
+def test_surrender_in_freeze_time_is_a_round(tmp_path: Path) -> None:
+    """As on the scoreboard (and in csda): the round counts, and its freeze time ends with it."""
+    m = SynthMatch()
+    m.add_round("T")
+    last = m.add_round("T", surrender_at_s=7.5)
+    with built(m, tmp_path) as con:
+        rounds = con.execute(
+            "SELECT round_num, freeze_end_tick, end_tick, end_reason FROM stg_rounds ORDER BY 1"
+        ).fetchall()
+        assert pm(con, USER)["n_rounds"] == 2
+    assert rounds[-1] == (2, last.end_tick, last.end_tick, "ct_surrender")
 
 
 def test_assist_on_a_teammates_death_is_not_an_assist(tmp_path: Path) -> None:

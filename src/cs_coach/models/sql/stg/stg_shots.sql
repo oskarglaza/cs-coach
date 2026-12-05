@@ -14,5 +14,7 @@ SELECT
     s.user_Y AS y,
     s.user_Z AS z
 FROM raw_shots AS s
-ASOF JOIN stg_rounds AS r ON s.match_id = r.match_id AND s.tick >= r.start_tick
+-- An event on a round's first tick happened before the respawn, so it belongs to the round
+-- before (a hit there would otherwise make the next one look smaller).
+ASOF JOIN stg_rounds AS r ON s.match_id = r.match_id AND s.tick > r.start_tick
 WHERE NOT coalesce(s.is_warmup_period, false) AND is_player(s.user_steamid)

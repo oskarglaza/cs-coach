@@ -13,5 +13,7 @@ SELECT
     b.attacker_team_num = b.user_team_num AND b.attacker_steamid <> b.user_steamid AS is_team_blind,
     b.attacker_steamid = b.user_steamid AS is_self_blind
 FROM raw_blinds AS b
-ASOF JOIN stg_rounds AS r ON b.match_id = r.match_id AND b.tick >= r.start_tick
+-- An event on a round's first tick happened before the respawn, so it belongs to the round
+-- before (a hit there would otherwise make the next one look smaller).
+ASOF JOIN stg_rounds AS r ON b.match_id = r.match_id AND b.tick > r.start_tick
 WHERE NOT coalesce(b.is_warmup_period, false) AND is_player(b.attacker_steamid)

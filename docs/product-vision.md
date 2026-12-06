@@ -1,6 +1,6 @@
 # CS2 Coach — Product Vision
 
-*v0.5 · 6 December 2026 · the player profile is the home view (ADR 0031); decisions in `docs/adr/`*
+*v0.6 · 6 December 2026 · profile and match views, no sessions (ADR 0033); the GUI is a local web app (ADR 0032); decisions in `docs/adr/`*
 
 ## 1. Problem
 
@@ -41,13 +41,13 @@ Leetify covers diagnosis. CS2 Coach owns the rest of the loop.
 
 ## 5. Core loop
 
-1. **Ingest.** Parse new demos after each session.
+1. **Ingest.** Parse new demos after each match.
 2. **Diagnose.** Compute metrics for all 10 players in each match; place the user against their bracket.
 3. **Prioritise.** Rank gaps by *gap size × impact at this rating level* (see §7).
 4. **Prescribe.** Pick or confirm the weekly focus; attach drills and specific rounds/ticks to review.
 5. **Feed back.** Track the focus metric over time; show progress; switch focus only when the evidence supports it.
 
-**The player profile is the home view** (ADR 0031). It rests on every match the user has played, not one session, so it's steadier and it's where a long-term improvement plan belongs: where you stand, the plan (the current focus, then what's up next), strengths, a trend for every metric and the focus history. The session debrief is a second, shorter view: what happened in the latest session and which rounds to rewatch.
+**The player profile is the home view** (ADR 0031). It rests on every match the user has played, not one match, so it's steadier and it's where a long-term improvement plan belongs: where you stand, the plan (the current focus, then what's up next), strengths, a trend for every metric and the focus history. The match view is the second view (ADR 0033): one map with one set of players, round by round, how you did next to your usual, and which rounds to rewatch. Sessions are not a unit: the focus is re-checked after every match.
 
 ## 6. Bracket comparison and data sources
 
@@ -83,7 +83,7 @@ New players have little personal data, and per-match stats are noisy.
 - **Shrinkage toward the prior (empirical Bayes).** Rate metrics use a beta-binomial model, continuous per-round metrics a normal-normal model, both fitted on the reference pool. Personal data outweighs the prior once the sample exceeds the metric's own noise-to-spread ratio (σ²/τ²), so the "minimum sample" is computed per metric from data rather than hand-picked.
 - **Display thresholds.** Percentiles are shown only when the reference pool's effective sample size is large enough (default ≥ 50 player-matches, roughly 6 demos). Until the user's own data carries at least half the weight, results are labelled as early estimates.
 - **Rolling windows** (e.g. last 20–30 matches) so improvement shows without single games dominating.
-- **Sticky focus.** Keep a weekly focus area. Switch only when the focus metric has clearly improved or another gap has clearly overtaken it, with confidence shown. Focus history is recomputed by replaying sessions in order, so it stays deterministic and rebuildable.
+- **Sticky focus.** Keep a weekly focus area. Switch only when the focus metric has clearly improved or another gap has clearly overtaken it, with confidence shown. The focus is re-checked after every match, and its history is recomputed by replaying matches in order, so it stays deterministic and rebuildable.
 
 ## 9. Making insights actionable
 
@@ -98,7 +98,7 @@ Explanations and drills are pitched to the user's level: more context and fundam
 
 ### Example player profile
 
-> **Your profile**, from 40 matches against players around 9,800 CS Rating. Last session: Mirage W 13-9 · Ancient L 10-13.
+> **Your profile**, from 40 matches against players around 9,800 CS Rating. Latest matches: Mirage W 13-9 (+139) · Ancient L 10-13 (−113).
 > **This week's focus: Utility** (week 2 of focus; trending ↑)
 > - Unused utility at death: 9 of 24 rounds (bracket median: 4). Last week: 12.
 > - Drill: two smokes per side on Mirage, 10 min on a practice map before queueing.
@@ -113,7 +113,7 @@ Explanations and drills are pitched to the user's level: more context and fundam
 2. 10–15 core metrics for all 10 players per demo (candidate list in the handover): trades, opening duels, utility thrown and unused at death, flash assists, shooting while moving, etc.
 3. Bracket reference distributions from own-demo players.
 4. Heuristic impact weights per rating band.
-5. **Text player profile** as the home view, with a short session debrief beside it, generated from computed metrics and templates (no LLM). No UI until the advice itself is good.
+5. **Player profile** as the home view, with a view of each match beside it, generated from computed metrics and templates (no LLM). Shown in the terminal first, then in a local web app (ADR 0032) once the advice is useful.
 
 The MVP is built around the author's own bracket, but metric definitions, bracket handling and the impact model should not hard-code assumptions about low ratings.
 
@@ -125,7 +125,7 @@ The MVP is built around the author's own bracket, but metric definitions, bracke
 - Learned impact model per rating level (round win-probability model).
 - Drill library linked to workshop and practice maps, tagged by skill level.
 - Advanced view for experienced players (deeper breakdowns, raw stats).
-- Static HTML report of the profile, then possibly a local UI; friends using the tool; possible public release.
+- Friends using the tool; possible public release.
 - Leetify enrichment; Competitive ranks as a secondary axis.
 - FACEIT demo support (low priority).
 - LLM features, only if a genuine use appears that can't be solved in-house (§12).
@@ -164,8 +164,8 @@ Full rationale: `docs/handover.md`, decisions D1–D20.
 - pytest on small anonymised fixtures rather than full demos; ruff, basedpyright, CI on Ubuntu (Windows from Phase 5).
 
 **Orchestration and presentation**
-- No Dagster. The default command ingests new demos and shows the player profile; watch mode shows the session debrief after each session.
-- The coach produces a structured profile object (the latest session included); renderers turn it into terminal output (MVP) and later a static HTML file a gamer can double-click.
+- No Dagster. The default command ingests new demos and shows the player profile; while it runs, it watches for new demos and refreshes the views after each match.
+- The coach produces structured profile and match objects; renderers turn them into terminal output and a local web app: a dark, visual GUI that cs-coach serves on the player's own computer and shows in their browser while it is open (ADR 0032). No new dependencies, no service left running.
 - Evidence links are console commands that jump to the tick; use CS Demo Manager for visual review rather than building a custom 2D viewer.
 
 **Project hygiene**
@@ -177,9 +177,9 @@ Full rationale: `docs/handover.md`, decisions D1–D20.
 0. **Spike:** parse 5–10 own Premier demos; pass the gates in the handover (rating field, sizes, metric feasibility) and answer "when do I die untraded?".
 1. **Ingestion:** repo scaffold, CLI, auto-detection, Parquet + manifest, tests, CI.
 2. **Modelling:** SQL models and data tests; check against CS Demo Manager and Leetify.
-3. **First debrief:** metrics registry, references, shrinkage, heuristic impact, sticky focus, terminal debrief, then the player profile as the home view; then a trial of real play (30 matches) before building more.
+3. **First debrief:** metrics registry, references, shrinkage, heuristic impact, sticky focus, terminal debrief, then the player profile as the home view; then a trial of real play (30 matches) before building more; profile and match views instead of sessions, and the local web app.
 4. **Convenience:** one-command flow, watch mode, investigate automatic demo download.
-5. **Sharing:** Windows support and CI, Windows install path, static HTML report, gamer-facing README.
+5. **Sharing:** Windows support and CI, Windows install path, gamer-facing README. (The GUI moved forward into Phase 3.)
 6. **Stretch (ML):** round win-probability model as the impact definition.
 
 ## 14. Open questions

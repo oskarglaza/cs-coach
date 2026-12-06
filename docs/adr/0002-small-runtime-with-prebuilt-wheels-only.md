@@ -1,6 +1,6 @@
 # 0002. Small runtime with prebuilt wheels only
 
-- Status: Amended (2026-12-03: tiered dependency rule)
+- Status: Amended (2026-12-03: tiered dependency rule; 2026-12-06: the local web app)
 - Handover ref: D2
 - Date: 2026-12-02
 
@@ -35,3 +35,7 @@ Runtime dependencies now fall into three tiers:
 Ask the author first for anything else: heavier libraries, native code without full wheel coverage, many transitive dependencies, a library that overlaps a core piece (parser, DuckDB, Rich, Pydantic), or one whose licence or maintenance is unclear.
 
 Dev dependencies (dependency groups) are not covered by this ADR; add them as needed.
+
+## Amendment (2026-12-06, the local web app)
+
+The GUI is a web app that cs-coach serves on `127.0.0.1` while the player has it open (ADR 0032). That is not a background service in this ADR's sense: nothing runs unless the player started it, and it stops when they close it. It uses only the standard library and Jinja2, so the dependency tiers are unchanged.

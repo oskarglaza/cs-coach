@@ -1,6 +1,6 @@
 # 0031. The player profile is the home view
 
-- Status: Accepted
+- Status: Amended (2026-12-06: match view instead of session view)
 - Date: 2026-12-06
 - Amends: 0016, 0026
 
@@ -36,3 +36,7 @@ The author wants the long-term view to lead. It rests on far more data than one 
 
 - Several active focuses turn out to work better than one with a queue.
 - The trend window is too noisy or too slow to show change.
+
+## Amendment (2026-12-06, match view instead of session view)
+
+The second view shows one match, not the latest session, and the profile's header shows the latest matches instead of "since last session" (ADR 0033). The profile is shown in the local web app (ADR 0032) as well as the terminal.

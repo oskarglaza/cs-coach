@@ -1,6 +1,6 @@
 # 0014. Deterministic output; sessions derived by replay
 
-- Status: Accepted
+- Status: Amended (2026-12-06: no sessions; replay per match)
 - Handover ref: D14
 - Date: 2026-12-02
 
@@ -20,3 +20,7 @@ Given the same demos, code version and content version, output is identical: no 
 ## Revisit if
 
 Never for determinism; the session gap is tuned in Phase 3.
+
+## Amendment (2026-12-06, no sessions)
+
+Sessions are removed (ADR 0033). The focus history is replayed match by match, in order; everything else here stands.

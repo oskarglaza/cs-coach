@@ -118,15 +118,15 @@ Issue: [#13]
 
 Issue: [#14]
 
-Play as usual and run `cs-coach` after each session (or leave `cs-coach watch` running, once 4.1 lands). The trial is counted in matches, not days: the coach learns per match, and a quiet week shouldn't stretch it or a busy one cut it short. It starts after the 11 demos already read on 3 December. Keep notes (in `scratch/`, not committed) on whether the focus switches too often or too rarely, whether "solved at the median" is the right bar, and whether the advice points at things that lose rounds.
+Play as usual and run `cs-coach` after playing (or leave `cs-coach watch` running). The trial is counted in matches, not days: the coach learns per match, and a quiet week shouldn't stretch it or a busy one cut it short. It starts after the 11 demos already read on 3 December. Keep notes (in `scratch/`, not committed) on whether the focus switches too often or too rarely, whether "solved at the median" is the right bar, and whether the advice points at things that lose rounds.
 
-**Acceptance check:** at least 30 new Premier matches over at least 8 sessions; a short written verdict on what to tune or change. If no focus has lasted 7 days by then, the verdict says the overtake rule went untested.
+**Acceptance check:** at least 30 new Premier matches on at least 8 different days; a short written verdict on what to tune or change. If no focus has lasted 7 days by then, the verdict says the overtake rule went untested.
 
 ### 3.5 Tune the coaching parameters
 
 Issue: [#15]
 
-From the 3.4 verdict: kernel bandwidth and bracket offset, display thresholds, session gap, focus-switch rules (handover "Still open"; ADRs 0010, 0011, 0014, 0026).
+From the 3.4 verdict: kernel bandwidth and bracket offset, display thresholds, focus-switch rules (handover "Still open"; ADRs 0010, 0011, 0014, 0026).
 
 **Acceptance check:** changed values in `coach/params.py` with the reason in the commit or an ADR amendment.
 
@@ -153,6 +153,22 @@ Issue: [#30]
 Make the player profile the home view (ADR 0031). Plain `cs-coach` and the new `cs-coach profile` show where you stand, the plan (the current focus, then up to 2 metrics "up next"), strengths, every metric with a trend over the last 10 matches, and the focus history. `cs-coach debrief` and watch mode show the shorter session view. The `Debrief` object becomes `Profile`, with the latest session inside it.
 
 **Acceptance check:** tests cover strengths, up next and the per-metric trend (including no trend before enough matches) and both renderers; `cs-coach` prints the profile from the author's demos.
+
+### 3.9 Profile and match views instead of sessions
+
+Issue: [#32]
+
+Remove sessions (ADR 0033). Replay the focus match by match; `Profile` loses `session`; a match object holds one match: result, rating change (`rank_old` → `rank_new`), each metric next to the player's usual and the reference, the focus metric and the evidence rounds. `cs-coach match [N]` (latest by default) replaces `cs-coach debrief`, and the profile's header shows the latest matches. Update the vision, `CLAUDE.md` and the README.
+
+**Acceptance check:** tests cover focus replay per match (start, solved, overtaken before and after 7 days) and the match object, including the rating change; `cs-coach match` prints the latest match from the author's demos; no sessions are left in the code or in user-facing text.
+
+### 3.10 Local web app
+
+Issue: [#33]
+
+Plain `cs-coach` starts the local web app (ADR 0032): it reads new demos, serves the profile, the list of matches and each match on `127.0.0.1`, opens the browser, keeps watching the replays folder while open and refreshes the page after each new match. Dark theme by default; the screen plan comes from the author. Standard-library server, Jinja2 templates, plain CSS and JavaScript, no new runtime dependencies. Replaces 5.3. Blocked by 3.9.
+
+**Acceptance check:** tests render every page from fixed objects and check they show the same items as the terminal views; an HTTP test runs the server on a free port and refuses a request that changes anything without the page's token; on the author's machine `cs-coach` opens the profile in the browser and a newly downloaded demo appears without a restart.
 
 ## Phase 4 — convenience
 
@@ -202,6 +218,8 @@ Decide between a one-line `uv` installer and a packaged executable, and build it
 
 Issue: [#22]
 
+Replaced by 3.10, the local web app (ADR 0032).
+
 A second renderer for the `Profile`: one self-contained HTML file a gamer can double-click, with the player profile first and the latest session after it (ADRs 0016, 0031).
 
 **Acceptance check:** the HTML report shows the same items as the terminal profile and session view, with no network access needed.
@@ -234,9 +252,9 @@ Check whether "CS2" in the name is acceptable under Valve's trademark guidelines
 
 Issue: [#27]
 
-Show tips (ADR 0027) outside the focus panel: a short tip after each match or session, and a queue of tips to read between games, picked for the player's current priorities rather than at random. Add a picture where words aren't enough (a throw, a position), in the HTML report. Blocked by 5.3.
+Show tips (ADR 0027) outside the focus panel: a short tip after each match, and a queue of tips to read between games, picked for the player's current priorities rather than at random. Add a picture where words aren't enough (a throw, a position), in the web app. Blocked by 3.10.
 
-**Acceptance check:** after a session the player sees a tip tied to their current priorities; tips in the HTML report can carry a picture; the same demos give the same tips (ADR 0014).
+**Acceptance check:** after a match the player sees a tip tied to their current priorities; tips in the web app can carry a picture; the same demos give the same tips (ADR 0014).
 
 ### 5.8 Several Steam accounts per player
 
@@ -286,3 +304,5 @@ Learn impact from round state at every kill (ADR 0013) instead of hand-set weigh
 [#28]: https://github.com/oskarglaza/cs-coach/issues/28
 [#29]: https://github.com/oskarglaza/cs-coach/issues/29
 [#30]: https://github.com/oskarglaza/cs-coach/issues/30
+[#32]: https://github.com/oskarglaza/cs-coach/issues/32
+[#33]: https://github.com/oskarglaza/cs-coach/issues/33

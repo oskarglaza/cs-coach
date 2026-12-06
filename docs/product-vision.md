@@ -1,6 +1,6 @@
 # CS2 Coach — Product Vision
 
-*v0.4 · 2 December 2026 · technical decisions settled; rationale in `docs/handover.md` (D1–D20), to be split into `docs/adr/`*
+*v0.5 · 6 December 2026 · the player profile is the home view (ADR 0031); decisions in `docs/adr/`*
 
 ## 1. Problem
 
@@ -32,7 +32,7 @@ Leetify covers diagnosis. CS2 Coach owns the rest of the loop.
 
 1. **Relative, not absolute.** Every metric is shown against the player's own bracket (and the bracket above), never as a raw number.
 2. **Impact-weighted.** What matters is the gap that holds you back the most, not simply your worst stat.
-3. **One focus at a time.** A single weekly focus area beats ten simultaneous suggestions.
+3. **One focus at a time.** A single weekly focus area beats ten simultaneous suggestions. The plan may show what comes next, but only one item is active.
 4. **Every insight ends in an action.** Each stat maps to a cause, a drill and moments in your own demos.
 5. **Stable before clever.** Advice shouldn't swing with per-match noise; trust comes from consistency.
 6. **Honest about uncertainty.** Show confidence; don't over-claim from small samples.
@@ -46,6 +46,8 @@ Leetify covers diagnosis. CS2 Coach owns the rest of the loop.
 3. **Prioritise.** Rank gaps by *gap size × impact at this rating level* (see §7).
 4. **Prescribe.** Pick or confirm the weekly focus; attach drills and specific rounds/ticks to review.
 5. **Feed back.** Track the focus metric over time; show progress; switch focus only when the evidence supports it.
+
+**The player profile is the home view** (ADR 0031). It rests on every match the user has played, not one session, so it's steadier and it's where a long-term improvement plan belongs: where you stand, the plan (the current focus, then what's up next), strengths, a trend for every metric and the focus history. The session debrief is a second, shorter view: what happened in the latest session and which rounds to rewatch.
 
 ## 6. Bracket comparison and data sources
 
@@ -94,13 +96,16 @@ Each metric maps to:
 
 Explanations and drills are pitched to the user's level: more context and fundamentals for newer players, more specific and nuanced for higher ratings. Metric definitions, explanations and drills live in versioned content files, separate from code.
 
-### Example post-session debrief
+### Example player profile
 
-> **Keep doing:** Opening duels on CT are 70th percentile for your bracket. 👍
+> **Your profile**, from 40 matches against players around 9,800 CS Rating. Last session: Mirage W 13-9 · Ancient L 10-13.
 > **This week's focus: Utility** (week 2 of focus; trending ↑)
 > - Unused utility at death: 9 of 24 rounds (bracket median: 4). Last week: 12.
 > - Drill: two smokes per side on Mirage, 10 min on a practice map before queueing.
 > - Watch: rounds 7, 14, 19 (ticks attached).
+> **Up next:** trading your teammates' deaths, then shooting while moving.
+> **Keep doing:** Opening duels are ahead of 70% of players near your rating. 👍
+> **All your stats**, each with a trend over your last 10 matches.
 
 ## 10. MVP scope
 
@@ -108,7 +113,7 @@ Explanations and drills are pitched to the user's level: more context and fundam
 2. 10–15 core metrics for all 10 players per demo (candidate list in the handover): trades, opening duels, utility thrown and unused at death, flash assists, shooting while moving, etc.
 3. Bracket reference distributions from own-demo players.
 4. Heuristic impact weights per rating band.
-5. **Text debrief** after each session, generated from computed metrics and templates (no LLM). No UI until the advice itself is good.
+5. **Text player profile** as the home view, with a short session debrief beside it, generated from computed metrics and templates (no LLM). No UI until the advice itself is good.
 
 The MVP is built around the author's own bracket, but metric definitions, bracket handling and the impact model should not hard-code assumptions about low ratings.
 
@@ -120,7 +125,7 @@ The MVP is built around the author's own bracket, but metric definitions, bracke
 - Learned impact model per rating level (round win-probability model).
 - Drill library linked to workshop and practice maps, tagged by skill level.
 - Advanced view for experienced players (deeper breakdowns, raw stats).
-- Static HTML report, then possibly a local UI; friends using the tool; possible public release.
+- Static HTML report of the profile, then possibly a local UI; friends using the tool; possible public release.
 - Leetify enrichment; Competitive ranks as a secondary axis.
 - FACEIT demo support (low priority).
 - LLM features, only if a genuine use appears that can't be solved in-house (§12).
@@ -159,8 +164,8 @@ Full rationale: `docs/handover.md`, decisions D1–D20.
 - pytest on small anonymised fixtures rather than full demos; ruff, basedpyright, CI on Ubuntu (Windows from Phase 5).
 
 **Orchestration and presentation**
-- No Dagster. The default command ingests new demos and prints the debrief; an optional watch mode comes later.
-- The coach produces a structured debrief object; renderers turn it into terminal output (MVP) and later a static HTML file a gamer can double-click.
+- No Dagster. The default command ingests new demos and shows the player profile; watch mode shows the session debrief after each session.
+- The coach produces a structured profile object (the latest session included); renderers turn it into terminal output (MVP) and later a static HTML file a gamer can double-click.
 - Evidence links are console commands that jump to the tick; use CS Demo Manager for visual review rather than building a custom 2D viewer.
 
 **Project hygiene**
@@ -172,7 +177,7 @@ Full rationale: `docs/handover.md`, decisions D1–D20.
 0. **Spike:** parse 5–10 own Premier demos; pass the gates in the handover (rating field, sizes, metric feasibility) and answer "when do I die untraded?".
 1. **Ingestion:** repo scaffold, CLI, auto-detection, Parquet + manifest, tests, CI.
 2. **Modelling:** SQL models and data tests; check against CS Demo Manager and Leetify.
-3. **First debrief:** metrics registry, references, shrinkage, heuristic impact, sticky focus, terminal debrief; then a trial of real play (30 matches) before building more.
+3. **First debrief:** metrics registry, references, shrinkage, heuristic impact, sticky focus, terminal debrief, then the player profile as the home view; then a trial of real play (30 matches) before building more.
 4. **Convenience:** one-command flow, watch mode, investigate automatic demo download.
 5. **Sharing:** Windows support and CI, Windows install path, static HTML report, gamer-facing README.
 6. **Stretch (ML):** round win-probability model as the impact definition.

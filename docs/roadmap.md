@@ -146,6 +146,14 @@ Read Competitive demos (mode code 12) as well as Premier ones. They count toward
 
 **Acceptance check:** a synth test shows a Competitive match counting for the user but adding nothing to the reference pool or the centre; on the author's demos the 18 skipped Competitive demos are read after one `cs-coach` run.
 
+### 3.8 Player profile as the home view
+
+Issue: [#30]
+
+Make the player profile the home view (ADR 0031). Plain `cs-coach` and the new `cs-coach profile` show where you stand, the plan (the current focus, then up to 2 metrics "up next"), strengths, every metric with a trend over the last 10 matches, and the focus history. `cs-coach debrief` and watch mode show the shorter session view. The `Debrief` object becomes `Profile`, with the latest session inside it.
+
+**Acceptance check:** tests cover strengths, up next and the per-metric trend (including no trend before enough matches) and both renderers; `cs-coach` prints the profile from the author's demos.
+
 ## Phase 4 — convenience
 
 ### 4.1 Watch mode
@@ -194,9 +202,9 @@ Decide between a one-line `uv` installer and a packaged executable, and build it
 
 Issue: [#22]
 
-A second renderer for the `Debrief`: one self-contained HTML file a gamer can double-click (ADR 0016).
+A second renderer for the `Profile`: one self-contained HTML file a gamer can double-click, with the player profile first and the latest session after it (ADRs 0016, 0031).
 
-**Acceptance check:** the HTML report shows the same items as the terminal debrief, with no network access needed.
+**Acceptance check:** the HTML report shows the same items as the terminal profile and session view, with no network access needed.
 
 ### 5.4 Gamer-facing README
 
@@ -277,3 +285,4 @@ Learn impact from round state at every kill (ADR 0013) instead of hand-set weigh
 [#27]: https://github.com/oskarglaza/cs-coach/issues/27
 [#28]: https://github.com/oskarglaza/cs-coach/issues/28
 [#29]: https://github.com/oskarglaza/cs-coach/issues/29
+[#30]: https://github.com/oskarglaza/cs-coach/issues/30

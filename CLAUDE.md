@@ -25,14 +25,14 @@ Local-first, open-source CS2 coach: parses a player's own demos, compares them w
 
 ```
 src/cs_coach/
-  cli.py              # Typer entry point: cs-coach, ingest, rebuild, debrief, watch, doctor, config
-  watch.py            # when watch mode reads demos and shows the debrief (ADR 0004)
+  cli.py              # Typer entry point: cs-coach, ingest, rebuild, profile, debrief, watch, doctor, config
+  watch.py            # when watch mode reads demos and shows the session debrief (ADR 0004)
   config.py           # TOML config (platformdirs), Pydantic models
   steam.py            # Steam root / libraries / replays folder / SteamID64 auto-detection
   ingest/             # discover → hash → extract (demoparser2) → write Parquet → manifest
   models/             # SQL model runner + registry (explicit dependency order)
     sql/stg/ int/ fct/
-  coach/              # reference distributions, shrinkage, priority, focus, Debrief object
+  coach/              # reference distributions, shrinkage, priority, focus, Profile object
   render/             # terminal (Rich); later static HTML
   content/            # metrics.toml, drills.toml, tips.toml, impact.toml (text is assembled in render/, ADR 0026)
 tests/                # pytest; fixtures/ = tiny anonymised Parquet
@@ -45,7 +45,8 @@ docs/                 # vision, handover, roadmap, adr/, spikes/
 ```bash
 uv sync                              # install runtime + dev deps
 uv run cs-coach doctor               # show detected paths/SteamID/problems
-uv run cs-coach                      # ingest new demos → rebuild → debrief
+uv run cs-coach                      # ingest new demos → rebuild → player profile
+uv run cs-coach debrief              # the latest session only
 uv run cs-coach rebuild              # rebuild coach.duckdb from the raw layer
 uv run pytest                        # tests
 # Real-data checks (the author's machine only): CS_COACH_TEST_DATA_DIR=<data dir>
@@ -82,7 +83,8 @@ uv run basedpyright
 - Shrinkage: beta-binomial for rates, normal-normal for continuous metrics (D11). Show percentiles only when the effective reference sample is ≥ 50; label "early estimate" until personal weight ≥ 0.5.
 - priority = gap × impact; impact from `content/impact.toml` per rating band (D12).
 - One sticky weekly focus, derived by replaying sessions (gap > 4 h = new session) in order (D14).
-- Every debrief item: cause → drill → evidence rounds/ticks → success criterion.
+- The player profile is the home view: plan (focus + up next), strengths, trends, focus history; the session debrief is a second view (ADR 0031).
+- Every focus item: cause → drill → evidence rounds/ticks → success criterion.
 
 ## Working style
 

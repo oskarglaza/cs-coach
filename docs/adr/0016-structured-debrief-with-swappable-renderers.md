@@ -1,6 +1,6 @@
 # 0016. Structured debrief with swappable renderers
 
-- Status: Accepted
+- Status: Amended (2026-12-06: the profile is the home view)
 - Handover ref: D16
 - Date: 2026-12-02
 
@@ -19,3 +19,7 @@ The coach returns a typed `Debrief` object (Pydantic, JSON-serialisable). Render
 ## Revisit if
 
 Users need interactivity a static file can't give.
+
+## Amendment (2026-12-06, the profile is the home view)
+
+The typed object is now `Profile` (`coach/profile.py`), and it holds the latest session as one of its parts. The terminal has two renderers over it: the profile (the home view) and the session view. See ADR 0031.

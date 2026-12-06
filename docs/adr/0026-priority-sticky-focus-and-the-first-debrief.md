@@ -1,6 +1,6 @@
 # 0026. Priority, sticky focus and the first debrief
 
-- Status: Accepted
+- Status: Amended (2026-12-06: the profile is the home view)
 - Date: 2026-12-03
 
 ## Context
@@ -52,3 +52,7 @@ ADR 0025 gives a shrunk estimate and a standing per metric. Phase 3 then needs t
 - Real play shows the focus switching too often or too rarely (tune the 7 days and the 1.5 ratio).
 - Solved at the reference median is too easy or too hard a bar.
 - Impact weights make the coach push something that doesn't win rounds.
+
+## Amendment (2026-12-06, the profile is the home view)
+
+Priority, sessions, the sticky focus, evidence and the success criterion are unchanged. What changes is where they show: plain `cs-coach` now shows the player profile, with the focus as the first item of the plan, "up next", strengths, per-metric trends and the focus history. `cs-coach debrief` shows the latest session. The `Debrief` object is renamed `Profile`. See ADR 0031.

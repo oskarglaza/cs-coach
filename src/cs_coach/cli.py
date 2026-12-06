@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -17,7 +17,7 @@ from rich.table import Table
 
 from cs_coach import __version__, steam, watch
 from cs_coach.coach.content import load_content
-from cs_coach.coach.debrief import build_debrief
+from cs_coach.coach.profile import Profile, build_profile
 from cs_coach.config import (
     Config,
     ConfigError,
@@ -31,7 +31,7 @@ from cs_coach.ingest.manifest import Manifest, Status
 from cs_coach.ingest.pipeline import IngestReport, ingest
 from cs_coach.ingest.raw import RAW_DIR
 from cs_coach.models.runner import NothingToBuild, db_path, rebuild
-from cs_coach.render.terminal import render_debrief
+from cs_coach.render.terminal import render_profile, render_session
 
 app = typer.Typer(
     name="cs-coach",
@@ -111,16 +111,16 @@ def main_callback(
         typer.Option("--version", callback=_version, is_eager=True, help="Show the version."),
     ] = False,
 ) -> None:
-    """With no command: read any new demos, work out your stats and show your debrief."""
+    """With no command: read any new demos, work out your stats and show your profile."""
     if ctx.invoked_subcommand is None:
-        _ingest_rebuild_debrief()
+        _ingest_rebuild_show(profile_command)
 
 
-def _ingest_rebuild_debrief() -> None:
+def _ingest_rebuild_show(show: Callable[[], None]) -> None:
     ingest_command()
     if rebuild_command():
         console.print()
-        debrief_command()
+        show()
 
 
 def user_steamid(config: Config, detection: steam.SteamDetection) -> int | None:
@@ -151,9 +151,20 @@ def rebuild_command() -> bool:
     return True
 
 
+@app.command("profile")
+def profile_command() -> None:
+    """Show your player profile: where you stand, your plan and how you're trending."""
+    _show(render_profile)
+
+
 @app.command("debrief")
 def debrief_command() -> None:
-    """Show what to work on next, from the demos already read."""
+    """Show how your last session went and which rounds to rewatch."""
+    _show(render_session)
+
+
+def _show(render: Callable[[Profile, Console], None]) -> None:
+    """Build the profile from the demos already read and render it."""
     config = _load()
     detection = steam.detect()
     steamid = user_steamid(config, detection)
@@ -174,18 +185,18 @@ def debrief_command() -> None:
 
     con = duckdb.connect(path, read_only=True)
     try:
-        debrief = build_debrief(con, load_content())
+        profile = build_profile(con, load_content())
     finally:
         con.close()
 
-    if debrief is None:
+    if profile is None:
         console.print(
             "I couldn't find you in any of your demos yet, or none of your lobbies had a rated "
             "player to compare you with. Play a Premier match, download it in CS2 "
             "(Watch → Your Matches) and run cs-coach again."
         )
         return
-    render_debrief(debrief, console)
+    render(profile, console)
     if not config.steamid and detection.account:
         a = detection.account
         console.print(
@@ -258,7 +269,7 @@ def watch_command() -> None:
     """Keep running and show your debrief whenever you download new demos. Ctrl+C stops it."""
     config = _load()
     folders = [s.path for s in _sources_or_exit(config)]
-    _ingest_rebuild_debrief()  # catch up on anything downloaded since the last run
+    _ingest_rebuild_show(debrief_command)  # catch up on anything downloaded since the last run
     watcher = watch.Watcher.from_demos(discover_demos(folders))
     console.print(
         "\n[bold]Watching for new demos.[/bold] Download your matches in CS2 "

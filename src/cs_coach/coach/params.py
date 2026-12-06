@@ -20,3 +20,9 @@ FOCUS_SOLVED_STANDING: Final = 0.5  # solved once the estimate reaches the refer
 FOCUS_OVERTAKE_RATIO: Final = 1.5  # another metric must beat the focus's priority by this much
 TREND_STANDING_DELTA: Final = 0.03  # standing change that counts as "trending" up or down
 N_EVIDENCE_ROUNDS: Final = 3  # rounds to review per debrief item
+
+# The player profile (ADR 0031). First drafts, tuned with the rest in 3.5.
+N_UP_NEXT: Final = 2  # metrics shown as "up next" after the focus
+N_STRENGTHS: Final = 3  # strengths shown at most
+STRENGTH_STANDING: Final = 0.6  # standing (1 = best) from which a metric counts as a strength
+PROFILE_TREND_MATCHES: Final = 10  # each metric's trend compares now with this many matches ago

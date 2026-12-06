@@ -1,4 +1,5 @@
-"""The debrief in the terminal, with Rich. Written for gamers: no jargon, no statistics words."""
+"""The player profile and the session debrief in the terminal, with Rich (ADR 0031). Written for
+gamers: no jargon, no statistics words."""
 
 from __future__ import annotations
 
@@ -10,8 +11,9 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
-from cs_coach.coach.debrief import Debrief, FocusItem, MatchResult, MetricLine
+from cs_coach.coach import params
 from cs_coach.coach.evidence import EvidenceRound
+from cs_coach.coach.profile import FocusItem, FocusRecord, MatchResult, MetricLine, Profile
 
 TREND = {
     "new": "new this session",
@@ -19,25 +21,96 @@ TREND = {
     "down": "[red]slipping[/red]",
     "flat": "holding steady",
 }
+METRIC_TREND = {"up": "[green]improving[/green]", "down": "[red]slipping[/red]", "flat": "steady"}
+ENDED = {"solved": "[green]solved[/green]", "overtaken": "moved on to something bigger"}
 
 
-def render_debrief(d: Debrief, console: Console) -> None:
-    console.print(_header(d))
-    console.print()
-    if d.focus is not None:
-        console.print(_focus(d.focus))
-    else:
-        console.print(
-            "[green]Nothing stands out right now.[/green] You're at or above players near your "
-            "rating on everything I track. Keep playing and I'll tell you when something does."
-        )
-    others = [m for m in d.metrics if d.focus is None or m.metric_id != d.focus.metric.metric_id]
-    if others:
-        console.print()
-        console.print(_others(others))
+def render_profile(p: Profile, console: Console) -> None:
+    """The home view: where you stand, your plan, strengths, every stat and the focus history."""
     console.print(
-        f"\n[dim]CS2 Coach {d.code_version} · advice {d.content_version} · "
-        f"data v{d.schema_version}[/dim]"
+        Group(
+            Text.from_markup("[bold]Your profile[/bold]"),
+            _compared(p, sessions=True),
+        )
+    )
+    if p.session:
+        console.print(
+            f"Last session ({_date(p.session[-1].match_time)}): "
+            + " · ".join(_result(m) for m in p.session)
+            + "  [dim](cs-coach debrief shows it in detail)[/dim]"
+        )
+    console.print()
+    if p.focus is not None:
+        console.print(_focus(p.focus))
+    else:
+        console.print(_nothing_stands_out())
+    if p.up_next:
+        console.print()
+        console.print(_up_next(p.up_next))
+    if p.strengths:
+        console.print()
+        console.print(_strengths(p.strengths))
+    console.print()
+    console.print(_all_stats(p.metrics))
+    if p.focus_history:
+        console.print()
+        console.print(_history(p.focus_history))
+    console.print(_versions(p))
+
+
+def render_session(p: Profile, console: Console) -> None:
+    """The latest session: results, each stat in it, and the rounds to rewatch."""
+    n = len(p.session)
+    console.print(
+        Group(
+            Text.from_markup(
+                f"[bold]Your last session[/bold]: {n} match{'es' if n != 1 else ''}"
+                + (f" ({' · '.join(_result(m) for m in p.session)})" if p.session else "")
+            ),
+            _compared(p, sessions=False),
+        )
+    )
+    console.print()
+    console.print(_session_stats(p.metrics))
+    if p.focus is not None:
+        f = p.focus
+        parts: list[RenderableType] = [
+            Text.from_markup(
+                f"[dim]Week {f.week} of this focus (since {_date(f.since)}) · "
+                f"{TREND[f.trend]}[/dim]"
+            ),
+            Text(),
+            _you_vs_them(f.metric),
+        ]
+        parts += _evidence_block(f)
+        parts += [Text(), _goal(f)]
+        console.print()
+        console.print(
+            Panel(
+                Group(*parts),
+                title=f"[bold]Your focus: {f.metric.name}[/bold]",
+                title_align="left",
+                expand=False,
+            )
+        )
+    else:
+        console.print()
+        console.print(_nothing_stands_out())
+    console.print("\n[dim]Run cs-coach profile for the whole picture and your plan.[/dim]")
+    console.print(_versions(p))
+
+
+def _versions(p: Profile) -> str:
+    return (
+        f"\n[dim]CS2 Coach {p.code_version} · advice {p.content_version} · "
+        f"data v{p.schema_version}[/dim]"
+    )
+
+
+def _nothing_stands_out() -> str:
+    return (
+        "[green]Nothing stands out right now.[/green] You're at or above players near your "
+        "rating on everything I track. Keep playing and I'll tell you when something does."
     )
 
 
@@ -51,14 +124,7 @@ def _number(v: float) -> str:
     return f"{v:,.0f}"
 
 
-def _header(d: Debrief) -> RenderableType:
-    n = len(d.session)
-    lines = [
-        Text.from_markup(
-            f"[bold]Your debrief[/bold]: {n} match{'es' if n != 1 else ''} this session"
-            + (f" ({' · '.join(_result(m) for m in d.session)})" if d.session else "")
-        )
-    ]
+def _compared(d: Profile, *, sessions: bool) -> RenderableType:
     if d.is_user_rated:
         who = f"players around your CS Rating of {_number(d.centre_rating)}"
     else:
@@ -66,13 +132,13 @@ def _header(d: Debrief) -> RenderableType:
             f"players around {_number(d.centre_rating)} CS Rating, the middle of your lobbies "
             "(you don't have a rating yet)"
         )
-    lines.append(
-        Text.from_markup(
-            f"[dim]Compared with {who}, from {d.n_matches} of your "
-            f"match{'es' if d.n_matches != 1 else ''}.[/dim]"
-        )
+    over = ""
+    if sessions:
+        over = f" over {d.n_sessions} session{'s' if d.n_sessions != 1 else ''}"
+    return Text.from_markup(
+        f"[dim]Compared with {who}, from {d.n_matches} of your "
+        f"match{'es' if d.n_matches != 1 else ''}{over}.[/dim]"
     )
-    return Group(*lines)
 
 
 def _result(m: MatchResult) -> str:
@@ -117,23 +183,81 @@ def _focus(f: FocusItem) -> RenderableType:
                 ),
                 Padding(Text(_flow(d.steps)), (0, 0, 0, 4)),
             ]
-    if f.evidence:
-        parts += [
-            Text(),
-            Text.from_markup(
-                f"[bold]Rounds to watch[/bold] [dim]({_lower_first(f.evidence_note)})[/dim]"
-            ),
-        ]
-        parts += [Padding(Text.from_markup(_evidence(e)), (0, 0, 0, 2)) for e in f.evidence]
-    better = "or better" if m.direction == "higher" else "or lower"
-    parts += [
+    parts += _evidence_block(f)
+    parts += [Text(), _goal(f)]
+    return Panel(Group(*parts), title=f"[bold]{title}[/bold]", title_align="left", expand=False)
+
+
+def _evidence_block(f: FocusItem) -> list[RenderableType]:
+    if not f.evidence:
+        return []
+    parts: list[RenderableType] = [
         Text(),
         Text.from_markup(
-            f"[bold]Goal[/bold]: {value(m, f.target)} {better}, like players near your rating. "
-            "I'll move you on to something else once you get there."
+            f"[bold]Rounds to watch[/bold] [dim]({_lower_first(f.evidence_note)})[/dim]"
         ),
     ]
-    return Panel(Group(*parts), title=f"[bold]{title}[/bold]", title_align="left", expand=False)
+    parts += [Padding(Text.from_markup(_evidence(e)), (0, 0, 0, 2)) for e in f.evidence]
+    return parts
+
+
+def _goal(f: FocusItem) -> RenderableType:
+    m = f.metric
+    better = "or better" if m.direction == "higher" else "or lower"
+    return Text.from_markup(
+        f"[bold]Goal[/bold]: {value(m, f.target)} {better}, like players near your rating. "
+        "I'll move you on to something else once you get there."
+    )
+
+
+def _up_next(lines: tuple[MetricLine, ...]) -> RenderableType:
+    parts: list[RenderableType] = [
+        Text.from_markup("[bold]Up next[/bold] [dim](what I'll pick once your focus is done)[/dim]")
+    ]
+    for i, m in enumerate(lines, start=1):
+        parts.append(
+            Padding(
+                Text.from_markup(
+                    f"{i}. {m.name}: you {value(m, m.estimate)}, players near your rating "
+                    f"{value(m, m.reference_mean)}" + _early(m)
+                ),
+                (0, 0, 0, 2),
+            )
+        )
+    return Group(*parts)
+
+
+def _strengths(lines: tuple[MetricLine, ...]) -> RenderableType:
+    parts: list[RenderableType] = [Text.from_markup("[bold]Keep doing[/bold]")]
+    for m in lines:
+        ahead = ""
+        if m.percentile is not None and m.standing is not None:
+            ahead = f" [dim](ahead of {m.standing:.0%} of players near your rating)[/dim]"
+        parts.append(
+            Padding(
+                Text.from_markup(
+                    f"[green]✓[/green] {m.name}: {value(m, m.estimate)}{ahead}" + _early(m)
+                ),
+                (0, 0, 0, 2),
+            )
+        )
+    return Group(*parts)
+
+
+def _history(records: tuple[FocusRecord, ...]) -> RenderableType:
+    parts: list[RenderableType] = [Text.from_markup("[bold]Your focus so far[/bold]")]
+    for h in records:
+        if h.until is None:
+            when, how = f"since {_date(h.since)}", "[bold]now[/bold]"
+        else:
+            when = f"{_date(h.since)} to {_date(h.until)}"
+            how = ENDED[h.ended_because] if h.ended_because else ""
+        parts.append(Padding(Text.from_markup(f"• {h.name}, {when}: {how}"), (0, 0, 0, 2)))
+    return Group(*parts)
+
+
+def _early(m: MetricLine) -> str:
+    return "  [yellow]early estimate[/yellow]" if m.is_early else ""
 
 
 def _you_vs_them(m: MetricLine) -> RenderableType:
@@ -163,17 +287,31 @@ def _evidence(e: EvidenceRound) -> str:
     )
 
 
-def _others(lines: list[MetricLine]) -> RenderableType:
-    t = Table(title="Everything else", title_justify="left", title_style="bold", box=None)
+def _all_stats(lines: tuple[MetricLine, ...]) -> RenderableType:
+    t = Table(title="All your stats", title_justify="left", title_style="bold", box=None)
     t.add_column("")
     t.add_column("You", justify="right")
     t.add_column("Near your rating", justify="right")
+    t.add_column(f"Last {params.PROFILE_TREND_MATCHES} matches", no_wrap=True)
     t.add_column("", no_wrap=True)
     for m in lines:
         note = "[yellow]early estimate[/yellow]" if m.is_early else ""
         if m.standing is not None and m.percentile is not None:
             note = f"ahead of {m.standing:.0%}" + (f" · {note}" if note else "")
-        t.add_row(m.name, value(m, m.estimate), value(m, m.reference_mean), note)
+        trend = "[dim]too early to tell[/dim]" if m.trend is None else METRIC_TREND[m.trend]
+        t.add_row(m.name, value(m, m.estimate), value(m, m.reference_mean), trend, note)
+    return t
+
+
+def _session_stats(lines: tuple[MetricLine, ...]) -> RenderableType:
+    t = Table(title="This session", title_justify="left", title_style="bold", box=None)
+    t.add_column("")
+    t.add_column("This session", justify="right")
+    t.add_column("Your usual", justify="right")
+    t.add_column("Near your rating", justify="right")
+    for m in lines:
+        session = "[dim]-[/dim]" if m.session_raw is None else value(m, m.session_raw)
+        t.add_row(m.name, session, value(m, m.estimate), value(m, m.reference_mean))
     return t
 
 

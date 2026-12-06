@@ -1,7 +1,9 @@
-"""The debrief (ADR 0016): everything a renderer needs, as one typed, JSON-serialisable object.
+"""The player profile (ADRs 0016, 0031): everything a renderer needs, as one typed,
+JSON-serialisable object. The profile is the home view; the latest session is part of it, so the
+session view renders from the same object.
 
-`build_debrief` reads `coach.duckdb` once, replays the focus history and assembles the result.
-Every item follows cause -> tips and drills -> evidence rounds -> success criterion (CLAUDE.md).
+`build_profile` reads `coach.duckdb` once, replays the focus history and assembles the result.
+The focus follows cause -> tips and drills -> evidence rounds -> success criterion (CLAUDE.md).
 """
 
 from __future__ import annotations
@@ -17,13 +19,14 @@ from pydantic import BaseModel, ConfigDict
 from cs_coach import __version__
 from cs_coach.coach import params
 from cs_coach.coach.content import Content, Drill, MetricDef, Tip
-from cs_coach.coach.estimate import MetricEstimate
+from cs_coach.coach.estimate import Assessment, MetricEstimate, assess
 from cs_coach.coach.evidence import EvidenceRound, load_evidence
-from cs_coach.coach.focus import FocusPeriod, Session, replay
-from cs_coach.coach.reference import PlayerMatch, centre_match, load_player_matches
+from cs_coach.coach.focus import FocusPeriod, Session, replay, rows_up_to
+from cs_coach.coach.reference import PlayerMatch, centre_match, load_player_matches, user_rows
 from cs_coach.ingest import raw
 
 Trend = Literal["new", "up", "down", "flat"]
+MetricTrend = Literal["up", "down", "flat"]
 
 
 class MatchResult(BaseModel):
@@ -61,6 +64,9 @@ class MetricLine(BaseModel):
     standing: float | None  # 1 = best
     is_early: bool
     priority: float
+    # Standing now against standing before the last PROFILE_TREND_MATCHES matches (ADR 0031);
+    # None until there are more matches than that.
+    trend: MetricTrend | None = None
 
 
 class FocusItem(BaseModel):
@@ -79,7 +85,19 @@ class FocusItem(BaseModel):
     target: float  # success criterion: reach the reference mean
 
 
-class Debrief(BaseModel):
+class FocusRecord(BaseModel):
+    """One focus, past or current, as the profile's focus history shows it."""
+
+    model_config = ConfigDict(frozen=True)
+
+    metric_id: str
+    name: str
+    since: dt.datetime
+    until: dt.datetime | None  # end of the session it ended after; None = the current focus
+    ended_because: Literal["solved", "overtaken"] | None
+
+
+class Profile(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     code_version: str
@@ -92,11 +110,13 @@ class Debrief(BaseModel):
     reference_ess: float
     session: tuple[MatchResult, ...]  # the latest session's matches
     focus: FocusItem | None
-    focus_history: tuple[FocusPeriod, ...]
+    up_next: tuple[MetricLine, ...]  # what follows the focus, highest priority first
+    strengths: tuple[MetricLine, ...]  # best standing first
+    focus_history: tuple[FocusRecord, ...]  # oldest first
     metrics: tuple[MetricLine, ...]  # highest priority first
 
 
-def build_debrief(con: duckdb.DuckDBPyConnection, content: Content) -> Debrief | None:
+def build_profile(con: duckdb.DuckDBPyConnection, content: Content) -> Profile | None:
     """None when there's nothing to coach on yet: no user matches, or nobody rated in them."""
     rows = load_player_matches(con, content)
     r = replay(content, rows)
@@ -108,8 +128,9 @@ def build_debrief(con: duckdb.DuckDBPyConnection, content: Content) -> Debrief |
     priority = {p.metric_id: p.priority for p in r.priorities}
     session_rows = [x for x in rows if x.is_user and x.match_id in set(latest.match_ids)]
 
+    before = earlier_estimates(content, rows)
     lines = tuple(
-        _line(content.metric(p.metric_id), estimates[p.metric_id], session_rows, priority)
+        _line(content.metric(p.metric_id), estimates[p.metric_id], session_rows, priority, before)
         for p in r.priorities
     )
     focus = None
@@ -117,8 +138,11 @@ def build_debrief(con: duckdb.DuckDBPyConnection, content: Content) -> Debrief |
         line = next(x for x in lines if x.metric_id == r.focus.metric_id)
         focus = _focus_item(con, content, r.focus, line, latest)
 
+    up_next, strengths = plan(lines, None if focus is None else focus.metric.metric_id)
+    end_of = {s.index: s.end for s in r.sessions}
+
     centred_on = centre_match(rows)  # the latest Premier match, not a Competitive one (ADR 0029)
-    return Debrief(
+    return Profile(
         code_version=__version__,
         content_version=content.version,
         schema_version=raw.SCHEMA_VERSION,
@@ -129,9 +153,34 @@ def build_debrief(con: duckdb.DuckDBPyConnection, content: Content) -> Debrief |
         reference_ess=a.reference_ess,
         session=_results(con, latest.match_ids),
         focus=focus,
-        focus_history=r.periods,
+        up_next=up_next,
+        strengths=strengths,
+        focus_history=tuple(
+            FocusRecord(
+                metric_id=p.metric_id,
+                name=content.metric(p.metric_id).name,
+                since=p.since,
+                until=None if p.until_session is None else end_of[p.until_session],
+                ended_because=p.ended_because,
+            )
+            for p in r.periods
+        ),
         metrics=lines,
     )
+
+
+def plan(
+    lines: Sequence[MetricLine], focus_id: str | None
+) -> tuple[tuple[MetricLine, ...], tuple[MetricLine, ...]]:
+    """Up next (what follows the focus, by priority) and strengths (best standing first)."""
+    up_next = tuple(
+        x for x in lines if x.metric_id != focus_id and x.priority >= params.MIN_FOCUS_PRIORITY
+    )[: params.N_UP_NEXT]
+    strengths = sorted(
+        (x for x in lines if x.standing is not None and x.standing >= params.STRENGTH_STANDING),
+        key=lambda x: (-cast(float, x.standing), x.metric_id),
+    )[: params.N_STRENGTHS]
+    return up_next, tuple(strengths)
 
 
 def _line(
@@ -139,6 +188,7 @@ def _line(
     e: MetricEstimate,
     session_rows: Sequence[PlayerMatch],
     priority: dict[str, float],
+    before: dict[str, MetricEstimate] | None,
 ) -> MetricLine:
     used = [x for x in session_rows if x.values[metric.denominator] > 0]
     n = math.fsum(x.values[metric.denominator] for x in used)
@@ -156,7 +206,36 @@ def _line(
         standing=e.standing,
         is_early=e.is_early,
         priority=priority[metric.id],
+        trend=None if before is None else _metric_trend(e, before.get(metric.id)),
     )
+
+
+def earlier_estimates(
+    content: Content, rows: Sequence[PlayerMatch]
+) -> dict[str, MetricEstimate] | None:
+    """The estimates as they stood before the user's last PROFILE_TREND_MATCHES matches, or
+    None while the user doesn't have more matches than that (ADR 0031)."""
+    mine = user_rows(rows)
+    if len(mine) <= params.PROFILE_TREND_MATCHES:
+        return None
+    then: Assessment | None = assess(
+        content, rows_up_to(rows, mine[-params.PROFILE_TREND_MATCHES - 1].match_id)
+    )
+    return None if then is None else {e.metric_id: e for e in then.estimates}
+
+
+def _metric_trend(now: MetricEstimate, then: MetricEstimate | None) -> MetricTrend | None:
+    if then is None or now.standing is None or then.standing is None:
+        return None
+    return _direction(now.standing - then.standing)
+
+
+def _direction(delta: float) -> MetricTrend:
+    if delta >= params.TREND_STANDING_DELTA:
+        return "up"
+    if delta <= -params.TREND_STANDING_DELTA:
+        return "down"
+    return "flat"
 
 
 def _focus_item(
@@ -187,12 +266,7 @@ def _trend(period: FocusPeriod, line: MetricLine, latest: Session) -> Trend:
         return "new"
     if period.start_standing is None or line.standing is None:
         return "flat"
-    delta = line.standing - period.start_standing
-    if delta >= params.TREND_STANDING_DELTA:
-        return "up"
-    if delta <= -params.TREND_STANDING_DELTA:
-        return "down"
-    return "flat"
+    return _direction(line.standing - period.start_standing)
 
 
 def _results(con: duckdb.DuckDBPyConnection, match_ids: Sequence[str]) -> tuple[MatchResult, ...]:

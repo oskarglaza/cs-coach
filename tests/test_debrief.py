@@ -1,4 +1,5 @@
-"""Priority, sessions, sticky focus, evidence and the debrief (ADR 0012, 0014, 0016, 0026)."""
+"""Priority, sessions, sticky focus, evidence, the profile and the session debrief
+(ADR 0012, 0014, 0016, 0026, 0031)."""
 
 from __future__ import annotations
 
@@ -15,15 +16,15 @@ from typer.testing import CliRunner
 from cs_coach import cli, steam
 from cs_coach.coach import params
 from cs_coach.coach.content import Content, Impact, load_content
-from cs_coach.coach.debrief import Debrief, build_debrief
 from cs_coach.coach.estimate import assess
 from cs_coach.coach.evidence import load_evidence
 from cs_coach.coach.focus import replay, rows_up_to, split_sessions
 from cs_coach.coach.priority import prioritise
+from cs_coach.coach.profile import MetricLine, Profile, build_profile, earlier_estimates, plan
 from cs_coach.coach.reference import PlayerMatch, load_player_matches
 from cs_coach.config import CONFIG_ENV_VAR, Config, save_config
 from cs_coach.models.runner import rebuild
-from cs_coach.render.terminal import render_debrief
+from cs_coach.render.terminal import render_profile, render_session
 from tests.synth import SynthMatch, sid
 from tests.test_coach import pmatch
 
@@ -246,10 +247,10 @@ def test_evidence_points_at_the_users_untraded_deaths(coach_db: Path) -> None:
     assert all(e.round_time_s == pytest.approx(10) for e in ev)
 
 
-def test_build_debrief(coach_db: Path) -> None:
+def test_build_profile(coach_db: Path) -> None:
     con = duckdb.connect(coach_db, read_only=True)
     try:
-        d = build_debrief(con, load_content())
+        d = build_profile(con, load_content())
     finally:
         con.close()
     assert d is not None
@@ -263,25 +264,101 @@ def test_build_debrief(coach_db: Path) -> None:
     assert d.focus.metric.session_raw == 0
     assert d.focus.tips and d.focus.drills and d.focus.evidence
     assert d.focus.target == pytest.approx(d.focus.metric.reference_mean)
-    assert Debrief.model_validate_json(d.model_dump_json()) == d
+    assert Profile.model_validate_json(d.model_dump_json()) == d
 
 
-def test_terminal_debrief(coach_db: Path) -> None:
+def test_terminal_profile(coach_db: Path) -> None:
     con = duckdb.connect(coach_db, read_only=True)
     try:
-        d = build_debrief(con, load_content())
+        d = build_profile(con, load_content())
     finally:
         con.close()
     assert d is not None
     console = Console(record=True, width=100)
-    render_debrief(d, console)
+    render_profile(d, console)
     out = console.export_text()
+    assert "Your profile" in out and "over 2 sessions" in out
+    assert "Last session (3 Feb): Synth L 0-3" in out
     assert "This week's focus: Deaths your team traded" in out
     assert "demo_gototick" in out
     assert "In your next matches" in out and "Practice" in out
     assert "Goal:" in out
-    assert "Everything else" in out
+    assert "All your stats" in out and "too early to tell" in out
+    assert "Your focus so far" in out and "since 1 Feb: now" in out
     assert d.content_version in out
+
+
+def test_terminal_session(coach_db: Path) -> None:
+    con = duckdb.connect(coach_db, read_only=True)
+    try:
+        d = build_profile(con, load_content())
+    finally:
+        con.close()
+    assert d is not None
+    console = Console(record=True, width=100)
+    render_session(d, console)
+    out = console.export_text()
+    assert "Your last session: 1 match (Synth L 0-3)" in out
+    assert "This session" in out and "Your usual" in out
+    assert "Your focus: Deaths your team traded" in out
+    assert "demo_gototick" in out and "Goal:" in out
+    assert "Practice" not in out  # the plan lives in the profile
+    assert "cs-coach profile" in out
+
+
+def _metric_line(metric_id: str, priority: float, standing: float | None) -> MetricLine:
+    return MetricLine(
+        metric_id=metric_id,
+        name=metric_id,
+        unit="",
+        kind="rate",
+        direction="higher",
+        estimate=0.5,
+        raw=0.5,
+        session_raw=None,
+        reference_mean=0.5,
+        percentile=standing,
+        standing=standing,
+        is_early=False,
+        priority=priority,
+    )
+
+
+def test_plan_up_next_and_strengths() -> None:
+    lines = [
+        _metric_line("focus", 0.20, 0.10),
+        _metric_line("second", 0.10, 0.20),
+        _metric_line("third", 0.05, 0.30),
+        _metric_line("fourth", 0.03, 0.40),
+        _metric_line("tiny", 0.01, 0.45),  # not worth a mention
+        _metric_line("good", 0.0, 0.65),
+        _metric_line("great", 0.0, 0.90),
+        _metric_line("best", 0.0, 0.95),
+        _metric_line("also_good", 0.0, 0.70),
+        _metric_line("unknown", 0.0, None),
+    ]
+    up_next, strengths = plan(lines, "focus")
+    assert [x.metric_id for x in up_next] == ["second", "third"]  # N_UP_NEXT = 2
+    assert [x.metric_id for x in strengths] == ["best", "great", "also_good"]  # N_STRENGTHS = 3
+    assert [x.metric_id for x in plan(lines[1:5], None)[0]] == ["second", "third"]
+    assert plan(lines[4:5], None) == ((), ())
+
+
+def test_metric_trend_compares_with_ten_matches_ago() -> None:
+    content = _content(traded=1.0, util=1.0)
+    n = params.PROFILE_TREND_MATCHES
+    # Never traded for a while, then always traded for the last 10 matches.
+    rows = history(*[(h, 0, 110) for h in range(n)], *[(n + h, 15, 110) for h in range(n)])
+    then = earlier_estimates(content, rows)
+    now = assess(content, rows)
+    assert then is not None and now is not None
+    by_id = {e.metric_id: e for e in now.estimates}
+    traded_now, traded_then = by_id["traded_death_rate"], then["traded_death_rate"]
+    assert traded_now.standing is not None and traded_then.standing is not None
+    assert traded_now.standing - traded_then.standing >= params.TREND_STANDING_DELTA
+    # The earlier point is exactly the matches before the last 10.
+    assert earlier_estimates(content, rows[: 10 * (n + 1)]) is not None
+    assert earlier_estimates(content, rows[: 10 * n]) is None  # not more than 10 matches yet
 
 
 def test_cli_debrief(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -301,8 +378,12 @@ def test_cli_debrief(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     result = runner.invoke(cli.app, ["debrief"])
     assert result.exit_code == 0, result.output
     assert "Stats updated" in result.output
-    assert "This week's focus" in result.output
+    assert "Your focus: Deaths your team traded" in result.output
     assert "Coaching the Steam account Player" in result.output
+
+    profile = runner.invoke(cli.app, ["profile"])
+    assert profile.exit_code == 0, profile.output
+    assert "Your profile" in profile.output and "This week's focus" in profile.output
 
     monkeypatch.setattr(cli.steam, "detect", steam.SteamDetection)
     unknown = runner.invoke(cli.app, ["debrief"])
@@ -341,7 +422,7 @@ def test_competitive_counts_for_the_user_not_the_reference(with_competitive: Pat
             ["c" * 64],
         ).fetchall()
         rows = load_player_matches(con, content)
-        d = build_debrief(con, content)
+        d = build_profile(con, content)
     finally:
         con.close()
 
@@ -360,5 +441,5 @@ def test_competitive_counts_for_the_user_not_the_reference(with_competitive: Pat
     assert [m.mode for m in d.session] == ["premier", "competitive"]
 
     console = Console(record=True, width=120)
-    render_debrief(d, console)
+    render_profile(d, console)
     assert "Synth (Competitive) L 0-3" in console.export_text()

@@ -1,6 +1,6 @@
 # 0026. Priority, sticky focus and the first debrief
 
-- Status: Amended (2026-12-06: the profile is the home view)
+- Status: Amended (2026-12-06: the profile is the home view; no sessions)
 - Date: 2026-12-03
 
 ## Context
@@ -56,3 +56,7 @@ ADR 0025 gives a shrunk estimate and a standing per metric. Phase 3 then needs t
 ## Amendment (2026-12-06, the profile is the home view)
 
 Priority, sessions, the sticky focus, evidence and the success criterion are unchanged. What changes is where they show: plain `cs-coach` now shows the player profile, with the focus as the first item of the plan, "up next", strengths, per-metric trends and the focus history. `cs-coach debrief` shows the latest session. The `Debrief` object is renamed `Profile`. See ADR 0031.
+
+## Amendment (2026-12-06, no sessions)
+
+The focus is re-checked after every match instead of after every session, and evidence rounds come from a match, not a session. The solved and overtaken rules, including the 7-day minimum, are unchanged. See ADR 0033.
